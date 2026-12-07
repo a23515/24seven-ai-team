@@ -1,0 +1,74 @@
+# AI Team — 24Seven Limousine & Elnour Home
+# Single container: Node 20 API server + Ollama (local open models).
+# Runs on Hugging Face Spaces (Docker SDK, needs PRO to create the Space)
+# and identically on an Oracle Always Free VM (the free path).
+#
+# Build:  docker build -t ai-team .
+#         docker build --build-arg OLLAMA_MODEL=qwen2.5:3b -t ai-team-small .
+# Run:    docker run -p 7860:7860 -e GEMINI_API_KEY=<key> ai-team
+#
+# The local model is BAKED into the image at build time (see
+# scripts/bake-model.sh) so a Space that wakes from sleep does NOT have
+# to re-download ~5 GB. If the bake is skipped (BAKE_MODEL=false) or the
+# model is missing at runtime, entrypoint.sh pulls it on startup.
+
+FROM node:20-slim
+
+# Build-time choice of the local workhorse model.
+# qwen3:8b (5.2 GB) is the recommended workhorse; qwen2.5:3b (1.9 GB)
+# is the small fallback for tight builds. Set at build time only.
+ARG OLLAMA_MODEL=qwen3:8b
+ARG BAKE_MODEL=true
+
+# Runtime defaults. HF Spaces routes to port 7860; the server must bind
+# 0.0.0.0 so the platform proxy can reach it. Secrets (GEMINI_API_KEY)
+# are NEVER baked in — set them in the Space settings or the VM .env.
+ENV PORT=7860 \
+    HOST=0.0.0.0 \
+    OLLAMA_HOST=http://127.0.0.1:11434 \
+    OLLAMA_MODEL_LOCAL=${OLLAMA_MODEL} \
+    OLLAMA_NUM_CTX=4096 \
+    OLLAMA_KEEP_ALIVE=10m \
+    DATA_DIR=/app/data \
+    NODE_ENV=production
+
+# curl: needed by the Ollama installer, the entrypoint wait loop and
+# the container HEALTHCHECK. ca-certificates: TLS to the Gemini API.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL https://ollama.com/install.sh | sh \
+    && ollama --version
+
+# Run as a non-root user (UID 1000), as Hugging Face Spaces expects.
+RUN useradd -m -u 1000 app
+WORKDIR /app
+RUN chown app:app /app
+
+# Install Node dependencies first (better layer caching).
+COPY --chown=app:app package.json package-lock.json ./
+USER app
+RUN npm ci --omit=dev
+
+# Application code. data/campaign-dec-2026.json is the real data file
+# the ops agent reads; tasks.json / approvals.json are runtime state
+# and are excluded by .dockerignore.
+COPY --chown=app:app src ./src
+COPY --chown=app:app agents ./agents
+COPY --chown=app:app data/campaign-dec-2026.json ./data/campaign-dec-2026.json
+COPY --chown=app:app .env.example ./
+
+# Bake the local model into the image so cold starts are fast.
+# The script starts a throwaway Ollama server, pulls the model with
+# retries, then stops the server. Skipped when BAKE_MODEL=false.
+COPY --chown=app:app scripts/bake-model.sh ./scripts/bake-model.sh
+COPY --chown=app:app entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./scripts/bake-model.sh ./entrypoint.sh \
+    && if [ "$BAKE_MODEL" = "true" ]; then ./scripts/bake-model.sh "$OLLAMA_MODEL"; fi
+
+EXPOSE 7860
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=600s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:7860/health || exit 1
+
+ENTRYPOINT ["/app/entrypoint.sh"]

@@ -1,0 +1,113 @@
+// Single API server for the whole agent team.
+// All agents are reached through here; agents talk to each other through
+// the shared task queue, never through direct calls from outside.
+
+import express from 'express';
+import { fileURLToPath } from 'node:url';
+import { loadEnv } from './env.js';
+import { ollamaHealthy, localModelName } from './models/local.js';
+import { strongConfigured, strongModelName } from './models/strong.js';
+import { listAgents } from './agents/base.js';
+import { createTask, getTask, listTasks, updateTask } from './queue.js';
+import { listPendingApprovals, decideApproval, getApproval } from './approvals.js';
+import { runTask } from './leader.js';
+
+export function createApp() {
+  const app = express();
+  app.use(express.json({ limit: '1mb' }));
+
+  app.get('/', async (req, res) => {
+    res.json({
+      service: 'ai-team-24seven-elnour',
+      ok: true,
+      health: '/health',
+      agents: '/api/agents',
+    });
+  });
+
+  app.get('/health', async (req, res) => {
+    res.json({
+      ok: true,
+      local_model: { name: localModelName(), reachable: await ollamaHealthy() },
+      strong_model: { name: strongModelName(), configured: strongConfigured() },
+    });
+  });
+
+  app.get('/api/agents', async (req, res) => {
+    res.json({ agents: await listAgents() });
+  });
+
+  app.post('/api/tasks', async (req, res) => {
+    const { title, body, action, requestedBy, steps, agentId } = req.body || {};
+    if (!title || typeof title !== 'string') {
+      return res.status(400).json({ error: 'title is required' });
+    }
+    const task = await createTask({ title, body, action, requestedBy, agentId });
+    if (Array.isArray(steps)) {
+      await updateTask(task.id, { steps });
+    }
+    // Run through the leader asynchronously; poll GET /api/tasks/:id.
+    runTask(task.id).catch(async (err) => {
+      await updateTask(task.id, { status: 'failed', result: `Leader error: ${err.message}` });
+    });
+    res.status(202).json({ task });
+  });
+
+  app.get('/api/tasks', async (req, res) => {
+    res.json({ tasks: await listTasks() });
+  });
+
+  app.get('/api/tasks/:id', async (req, res) => {
+    const task = await getTask(req.params.id);
+    if (!task) return res.status(404).json({ error: 'task not found' });
+    res.json({ task });
+  });
+
+  app.get('/api/approvals', async (req, res) => {
+    res.json({ approvals: await listPendingApprovals() });
+  });
+
+  app.post('/api/approvals/:id/approve', async (req, res) => {
+    const approval = await decideApproval(req.params.id, 'approved', req.body?.decidedBy || 'ahmad');
+    if (!approval) return res.status(404).json({ error: 'approval not found' });
+    const task = await getTask(approval.taskId);
+    if (task) {
+      await updateTask(task.id, {
+        status: 'approved',
+        result: `${task.result || ''}\n\n[موافقة أحمد: تمت الموافقة على «${approval.action}». التنفيذ الفعلي في المرحلة الثانية.]`,
+      });
+    }
+    res.json({ approval });
+  });
+
+  app.post('/api/approvals/:id/reject', async (req, res) => {
+    const approval = await decideApproval(req.params.id, 'rejected', req.body?.decidedBy || 'ahmad');
+    if (!approval) return res.status(404).json({ error: 'approval not found' });
+    const task = await getTask(approval.taskId);
+    if (task) {
+      await updateTask(task.id, {
+        status: 'done',
+        result: `${task.result || ''}\n\n[موافقة أحمد: تم الرفض — لن يُنفَّذ «${approval.action}».]`,
+      });
+    }
+    res.json({ approval });
+  });
+
+  app.use((err, req, res, next) => {
+    res.status(500).json({ error: String(err?.message || err) });
+  });
+
+  return app;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await loadEnv();
+  const port = Number(process.env.PORT || 4100);
+  // HOST defaults to loopback for local runs. Containers (HF Spaces,
+  // Oracle VM) must set HOST=0.0.0.0 so the platform proxy can reach us.
+  const host = process.env.HOST || '127.0.0.1';
+  const app = createApp();
+  app.listen(port, host, () => {
+    console.log(`AI team API listening on http://${host}:${port}`);
+  });
+}

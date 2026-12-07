@@ -1,0 +1,12 @@
+# Keep secrets, local state and build noise out of the Docker image.
+.git
+.github
+node_modules
+.env
+data/tasks.json
+data/approvals.json
+data/*.tmp
+*.log
+.DS_Store
+deploy
+hidden_files

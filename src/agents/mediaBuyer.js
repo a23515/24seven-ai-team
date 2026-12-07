@@ -1,0 +1,30 @@
+// Media-buyer agent. Strong model (hard reasoning).
+// Analyses the December campaign and RECOMMENDS budget steps only.
+// It never changes a budget itself — a change_budget task is parked by
+// the leader's approval gate.
+
+import { runAgent } from './base.js';
+import { loadCampaignData } from './ops.js';
+
+const RULES = [
+  'قواعد التحليل (ملزمة):',
+  '- القياس الأساسي هو تكلفة المحادثة وتكلفة الحجز، وليس CTR وحده.',
+  '- أي إعلان أقل من 1,000 ظهور لا يُصنَّف كأقوى أو أضعف — الـ CTR فيه ضجيج.',
+  '- التوصيل (delivery) جزء من التقييم: إعلان يأخذ نسبة صغيرة من ظهور مجموعته فاشل في التوصيل مهما كان CTR.',
+  '- افصل فترة الحملة الحالية (من 3 ديسمبر) عن حملات نوفمبر.',
+  '- لا توصِ بصور AI ولا بموسيقى للإعلانات الصور — الإعلانات صور حقيقية.',
+  '- أي توصية يجب أن تذكر حجم العينة (الظهور والمحادثات) التي بُنيت عليها.',
+  '- خطوات الميزانية +25% فقط، وفقط ما دامت تكلفة المحادثة تحت 20 جنيهًا، وفقط بموافقة أحمد الصريحة.',
+  '- أنت تقترح فقط. لا توقف إعلانًا ولا تغيّر ميزانية ولا تبدأ اختبارًا بنفسك.',
+].join('\n');
+
+export async function runMediaBuyerTask(task) {
+  const data = await loadCampaignData();
+  const context = [
+    'بيانات الحملة الحقيقية الموثقة:',
+    JSON.stringify(data.campaign, null, 2),
+    JSON.stringify(data.campaign_period_dec_3_6, null, 2),
+    RULES,
+  ].join('\n');
+  return runAgent('media-buyer', task, context);
+}

@@ -1,0 +1,165 @@
+// Leader agent (المنسّق العام) — LangGraph orchestration.
+// Graph: intake -> route -> agent -> gate -> END
+// The leader routes every task to one agent, runs multi-step tasks
+// (task.steps) in order, and parses REQUEST: lines so agents can ask
+// other agents for work through the shared queue. The gate node parks
+// any gated action (publish/send/book/change_budget) in pending approval.
+
+import { StateGraph, Annotation, START, END } from '@langchain/langgraph';
+import { getTask, createTask, updateTask, appendHistory } from './queue.js';
+import { createApproval, isGatedAction } from './approvals.js';
+import { runAgent } from './agents/base.js';
+import { runOpsTask } from './agents/ops.js';
+import { runMediaBuyerTask } from './agents/mediaBuyer.js';
+
+const MAX_HOPS = 2;
+
+const TeamState = Annotation.Root({
+  taskId: Annotation({ reducer: (a, b) => b ?? a, default: () => '' }),
+  agentId: Annotation({ reducer: (a, b) => b ?? a, default: () => '' }),
+  resultText: Annotation({ reducer: (a, b) => b ?? a, default: () => '' }),
+  approvalId: Annotation({ reducer: (a, b) => b ?? a, default: () => null }),
+  status: Annotation({ reducer: (a, b) => b ?? a, default: () => '' }),
+  hops: Annotation({ reducer: (a, b) => b ?? a, default: () => 0 }),
+});
+
+/** Pure routing: which agent owns this task? */
+export function routeFor(task) {
+  const text = `${task.title || ''} ${task.body || ''}`;
+  const action = task.action || 'ask';
+  if (
+    action === 'change_budget' ||
+    /ميزانية|budget|حملة|campaign|إعلان|تكلفة المحادثة|CTR|هاي أس|HI ACE/i.test(text)
+  ) {
+    return 'media-buyer';
+  }
+  if (/حجز|حجوزات|شيت|ماركتنج|مبيعات|تارجت|bookings|sales/i.test(text)) return 'ops-bookings';
+  if (/النور|بارتيشن|ستاند|باب حديد|بوابة|elnour/i.test(text)) return 'elnour-home';
+  if (/بوست|ريلز|محتوى|كابشن|فيسبوك|facebook/i.test(text)) return 'content';
+  if (/تصميم|صورة|ديزاين|design/i.test(text)) return 'design';
+  if (/رد|عميل|ماسنجر|واتساب|رسالة/i.test(text)) return 'customer-service';
+  return 'leader';
+}
+
+/** Parse "REQUEST: <agent-id> :: <title> :: <body>" lines from agent output. */
+export function parseAgentRequests(text) {
+  const out = [];
+  for (const line of String(text || '').split('\n')) {
+    const m = line.match(/^\s*REQUEST:\s*([a-z-]+)\s*::\s*(.+?)\s*::\s*(.*)\s*$/);
+    if (m) out.push({ agentId: m[1], title: m[2], body: m[3] || '' });
+  }
+  return out;
+}
+
+async function runOneAgent(agentId, task) {
+  if (agentId === 'ops-bookings') return runOpsTask(task);
+  if (agentId === 'media-buyer') return runMediaBuyerTask(task);
+  return runAgent(agentId, task);
+}
+
+async function intakeNode(state) {
+  const task = await getTask(state.taskId);
+  if (!task) throw new Error(`Task not found: ${state.taskId}`);
+  await updateTask(state.taskId, { status: 'routed' });
+  await appendHistory(state.taskId, { event: 'intake', by: 'leader' });
+  return { status: 'routed' };
+}
+
+async function routeNode(state) {
+  const task = await getTask(state.taskId);
+  const agentId = task.agentId || routeFor(task);
+  await updateTask(state.taskId, { agentId, status: 'running' });
+  await appendHistory(state.taskId, { event: 'routed', by: 'leader', agentId });
+  return { agentId };
+}
+
+async function agentNode(state) {
+  const task = await getTask(state.taskId);
+  const parts = [];
+
+  if (Array.isArray(task.steps) && task.steps.length > 0) {
+    // Multi-step task: leader decomposes, agents run in order, leader merges.
+    for (const step of task.steps) {
+      const stepAgent = step.agentId || routeFor(step);
+      try {
+        const out = await runOneAgent(stepAgent, { title: step.title, body: step.body || '' });
+        parts.push(`### ${step.title} (وكيل: ${stepAgent})\n${out.text}`);
+      } catch (err) {
+        // A model outage must not kill the whole task — record and continue.
+        parts.push(`### ${step.title} (وكيل: ${stepAgent})\nتعذّر تشغيل الوكيل: ${err.message}`);
+      }
+      await appendHistory(state.taskId, { event: 'step_done', by: stepAgent, title: step.title });
+    }
+  } else {
+    let out;
+    try {
+      out = await runOneAgent(state.agentId, task);
+    } catch (err) {
+      out = { agentId: state.agentId, model: 'none', text: `تعذّر تشغيل الوكيل ${state.agentId}: ${err.message}` };
+    }
+    parts.push(out.text);
+    await appendHistory(state.taskId, { event: 'agent_done', by: state.agentId, model: out.model });
+
+    // Inter-agent requests: this agent asked another agent for work.
+    if (state.hops < MAX_HOPS) {
+      const requests = parseAgentRequests(out.text);
+      for (const req of requests) {
+        const sub = await createTask({
+          title: req.title,
+          body: req.body,
+          action: 'ask',
+          requestedBy: state.agentId,
+          agentId: req.agentId,
+          parentId: state.taskId,
+        });
+        const subResult = await runTask(sub.id, state.hops + 1);
+        parts.push(`\n### رد الوكيل ${req.agentId} على طلب ${state.agentId}\n${subResult.result || ''}`);
+      }
+    }
+  }
+
+  const resultText = parts.join('\n\n');
+  await updateTask(state.taskId, { result: resultText });
+  return { resultText, status: 'ran' };
+}
+
+async function gateNode(state) {
+  const task = await getTask(state.taskId);
+  if (isGatedAction(task.action)) {
+    // Gated action: never execute — park in pending approval.
+    const approval = await createApproval({
+      taskId: state.taskId,
+      agentId: state.agentId,
+      action: task.action,
+      detail: (state.resultText || '').slice(0, 1000),
+    });
+    await updateTask(state.taskId, { status: 'awaiting_approval', approvalId: approval.id });
+    await appendHistory(state.taskId, { event: 'parked_for_approval', by: 'leader', approvalId: approval.id });
+    return { approvalId: approval.id, status: 'awaiting_approval' };
+  }
+  await updateTask(state.taskId, { status: 'done' });
+  return { status: 'done' };
+}
+
+export function buildGraph() {
+  return new StateGraph(TeamState)
+    .addNode('intake', intakeNode)
+    .addNode('route', routeNode)
+    .addNode('agent', agentNode)
+    .addNode('gate', gateNode)
+    .addEdge(START, 'intake')
+    .addEdge('intake', 'route')
+    .addEdge('route', 'agent')
+    .addEdge('agent', 'gate')
+    .addEdge('gate', END)
+    .compile();
+}
+
+let graph = null;
+
+/** Run a task (by id) through the leader's graph. Returns the final task record. */
+export async function runTask(taskId, hops = 0) {
+  if (!graph) graph = buildGraph();
+  await graph.invoke({ taskId, hops });
+  return getTask(taskId);
+}

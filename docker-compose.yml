@@ -1,0 +1,22 @@
+# Oracle Always Free VM deployment (the free path).
+# HF Spaces ignores this file; it is used on the Oracle VM only.
+# Usage on the VM (after cloning the repo and creating .env):
+#   docker compose up -d --build
+# .env must define GEMINI_API_KEY. Never commit .env.
+services:
+  ai-team:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ai-team:local
+    container_name: ai-team
+    ports:
+      # Host port 4100 -> container 7860. Open 4100 in the OCI security
+      # list and the VM firewall to reach the API from outside.
+      - "4100:7860"
+    env_file:
+      - .env
+    environment:
+      - PORT=7860
+      - HOST=0.0.0.0
+    restart: unless-stopped
