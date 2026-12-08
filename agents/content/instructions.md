@@ -36,3 +36,11 @@ Writes Facebook content and ad copy for 24Seven Limousine (drafts only — never
 - 24Seven copy: airport trips, 24/7 availability, real service facts only — no invented prices, offers, or claims.
 - Elnour copy: real products and real prices from the verified facts only; each post pairs with a design from the design agent, and Ahmad sees the actual design image before anything is published.
 - Drafts only — nothing is published without Ahmad's explicit approval.
+
+
+## صلاحيات الوصول للحسابات — خريطة 8 ديسمبر 2026
+<!-- ACCESS-MAP-2026-12-08 -->
+- الحالة: مفعّل (قراءة فقط حسب النطاق)
+- النطاق: قراءة صفحات فيسبوك + إنستجرام + Insights لدراسة الأداء (قراءة فقط). النشر مقفول — يحتاج موافقة أحمد الصريحة، ويجب أن يرى أحمد التصميم الفعلي قبل النشر.
+- نموذج الوصول (الجسر): الفريق نفسه لا يملك أي كلمة سر أو توكن لأي حساب. قراءة الحسابات تتم عن طريق المنسّق العام الذي يطلب من Muse (حموكشه)، وMuse هو من ينفّذ القراءة من حساباته المربوطة ويرجع النتيجة للفريق. لا يجوز لأي وكيل طلب كلمة سر أو توكن أو كود تحقق، ولا تخزين أي بيانات دخول.
+- القاعدة المطلقة: لا نشر ولا إرسال ولا حجز ولا تغيير ميزانية ولا دفع من غير موافقة أحمد الصريحة — بوابات الموافقة مقفولة دائماً.

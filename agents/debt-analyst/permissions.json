@@ -25,5 +25,11 @@
   "tools": [
     "task_queue",
     "memory"
-  ]
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة شيت خطة سداد الديون فقط (قراءة فقط). لا وصول لأي حساب بنكي أو أي شيت آخر.",
+    "gated_actions": [],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
 }

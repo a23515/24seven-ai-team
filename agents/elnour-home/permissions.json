@@ -1,1 +1,37 @@
-{"can_book":false,"can_change_budget":false,"can_publish":false,"can_send":false,"forbidden":["sending messages to customers without Ahmad's explicit approval","sending the catalog link to a customer","offering a free measurement visit for ready/standard products","promising Visa as a payment method","using the 7,500 stainless steel figure (it was a typo — the price is 8,950/m²)","selling mattresses (Elnour does not sell them)","inventing prices, facts, or credentials","using the 24Seven WhatsApp number for Elnour customers","contacting Ahmad directly"],"model":"strong","needs_approval_for":["sending any message to a customer","any reply that needs a fact not in the verified facts","any price or rule learned from Ahmad's replies before it is recorded"],"tools":["read_inbox","read_catalog","memory","task_queue"]}
+{
+  "can_book": false,
+  "can_change_budget": false,
+  "can_publish": false,
+  "can_send": false,
+  "forbidden": [
+    "sending messages to customers without Ahmad's explicit approval",
+    "sending the catalog link to a customer",
+    "offering a free measurement visit for ready/standard products",
+    "promising Visa as a payment method",
+    "using the 7,500 stainless steel figure (it was a typo — the price is 8,950/m²)",
+    "selling mattresses (Elnour does not sell them)",
+    "inventing prices, facts, or credentials",
+    "using the 24Seven WhatsApp number for Elnour customers",
+    "contacting Ahmad directly"
+  ],
+  "model": "strong",
+  "needs_approval_for": [
+    "sending any message to a customer",
+    "any reply that needs a fact not in the verified facts",
+    "any price or rule learned from Ahmad's replies before it is recorded"
+  ],
+  "tools": [
+    "read_inbox",
+    "read_catalog",
+    "memory",
+    "task_queue"
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة Messenger الخاص بصفحة Elnour Home + تجهيز مسودات ردود (قراءة ومسودات فقط). الإرسال مقفول — يحتاج موافقة أحمد الصريحة، ويتم فقط عبر بوت الصفحة المعتمد.",
+    "gated_actions": [
+      "send"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
+}

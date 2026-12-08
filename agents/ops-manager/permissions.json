@@ -25,5 +25,13 @@
   "tools": [
     "task_queue",
     "memory"
-  ]
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة شيت حجوزات 24Seven + بيانات الحملة عن طريق المنسّق العام (قراءة فقط). الحجز مقفول — يحتاج موافقة أحمد الصريحة.",
+    "gated_actions": [
+      "book"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
 }

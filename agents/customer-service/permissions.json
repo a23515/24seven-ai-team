@@ -1,1 +1,33 @@
-{"can_book":false,"can_change_budget":false,"can_publish":false,"can_send":false,"forbidden":["sending messages to customers without Ahmad's explicit approval","booking without Ahmad's explicit approval","inventing prices, facts, or credentials","using the Elnour WhatsApp numbers for 24Seven customers","replying when the answer is not in the verified facts","contacting Ahmad directly"],"model":"local","needs_approval_for":["sending any message to a customer","booking anything","any reply that needs a fact not in the verified facts"],"tools":["read_inbox","memory","task_queue"]}
+{
+  "can_book": false,
+  "can_change_budget": false,
+  "can_publish": false,
+  "can_send": false,
+  "forbidden": [
+    "sending messages to customers without Ahmad's explicit approval",
+    "booking without Ahmad's explicit approval",
+    "inventing prices, facts, or credentials",
+    "using the Elnour WhatsApp numbers for 24Seven customers",
+    "replying when the answer is not in the verified facts",
+    "contacting Ahmad directly"
+  ],
+  "model": "local",
+  "needs_approval_for": [
+    "sending any message to a customer",
+    "booking anything",
+    "any reply that needs a fact not in the verified facts"
+  ],
+  "tools": [
+    "read_inbox",
+    "memory",
+    "task_queue"
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة Messenger + Instagram Messages + تجهيز مسودات ردود (قراءة ومسودات فقط). الإرسال مقفول — يحتاج موافقة أحمد الصريحة.",
+    "gated_actions": [
+      "send"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
+}

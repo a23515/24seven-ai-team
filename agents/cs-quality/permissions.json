@@ -25,5 +25,13 @@
   "tools": [
     "task_queue",
     "memory"
-  ]
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة Messenger + Instagram Messages + مراجعة جودة الردود (قراءة فقط). الإرسال مقفول — يحتاج موافقة أحمد الصريحة.",
+    "gated_actions": [
+      "send"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
 }

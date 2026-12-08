@@ -25,5 +25,13 @@
   "tools": [
     "task_queue",
     "memory"
-  ]
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "الويب العام + الصفحات العامة على فيسبوك للبحث فقط (مصادر عامة). لا دخول لأي حساب ولا مراسلة أي جهة.",
+    "gated_actions": [
+      "send"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
 }

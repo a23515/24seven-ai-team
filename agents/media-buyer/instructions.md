@@ -41,3 +41,11 @@ Analyses Meta ad performance and recommends budget moves for both businesses (an
 - Propose a +25% budget step ONLY when ALL of these hold: (1) cost/conversation under EGP 20, (2) the ad sets have exited learning again after the Dec 8 creative change (~50 conversations per ad set), (3) booking pace supports it. Never propose a single +50% jump — it resets learning.
 - The December campaign HOLDS at EGP 625/day until the ad sets exit learning and the pace supports a step. A proposal is not a decision: every step needs Ahmad's explicit word.
 - The EGP 25,000/month saved from ending the marketing company stays as saving, not ad spend.
+
+
+## صلاحيات الوصول للحسابات — خريطة 8 ديسمبر 2026
+<!-- ACCESS-MAP-2026-12-08 -->
+- الحالة: مفعّل (قراءة فقط حسب النطاق)
+- النطاق: قراءة فقط في Meta Ads Manager: الحملات والصرف والنتائج. أي تغيير في الميزانية أو الإعلانات مقفول — يحتاج موافقة أحمد الصريحة. ملحوظة: الوصول لحساب 24seven الإعلاني (1399473177403201) لسه غير متصل — الهوية المربوطة ليس لديها وصول إليه حتى الآن.
+- نموذج الوصول (الجسر): الفريق نفسه لا يملك أي كلمة سر أو توكن لأي حساب. قراءة الحسابات تتم عن طريق المنسّق العام الذي يطلب من Muse (حموكشه)، وMuse هو من ينفّذ القراءة من حساباته المربوطة ويرجع النتيجة للفريق. لا يجوز لأي وكيل طلب كلمة سر أو توكن أو كود تحقق، ولا تخزين أي بيانات دخول.
+- القاعدة المطلقة: لا نشر ولا إرسال ولا حجز ولا تغيير ميزانية ولا دفع من غير موافقة أحمد الصريحة — بوابات الموافقة مقفولة دائماً.

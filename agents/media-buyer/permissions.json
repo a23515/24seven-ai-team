@@ -1,1 +1,39 @@
-{"can_book":false,"can_change_budget":false,"can_publish":false,"can_send":false,"forbidden":["changing any budget","pausing, starting, or editing any ad or campaign","publishing anything","sending messages to customers","ranking an ad under 1,000 impressions","judging ads by CTR alone","using AI-generated images or music suggestions for image ads","inventing prices, facts, or credentials","contacting Ahmad directly"],"model":"strong","needs_approval_for":["changing any budget","pausing or starting any ad","publishing anything","any budget recommendation before it is acted on"],"tools":["read_ads","read_sheet","memory","task_queue"]}
+{
+  "can_book": false,
+  "can_change_budget": false,
+  "can_publish": false,
+  "can_send": false,
+  "forbidden": [
+    "changing any budget",
+    "pausing, starting, or editing any ad or campaign",
+    "publishing anything",
+    "sending messages to customers",
+    "ranking an ad under 1,000 impressions",
+    "judging ads by CTR alone",
+    "using AI-generated images or music suggestions for image ads",
+    "inventing prices, facts, or credentials",
+    "contacting Ahmad directly"
+  ],
+  "model": "strong",
+  "needs_approval_for": [
+    "changing any budget",
+    "pausing or starting any ad",
+    "publishing anything",
+    "any budget recommendation before it is acted on"
+  ],
+  "tools": [
+    "read_ads",
+    "read_sheet",
+    "memory",
+    "task_queue"
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة فقط في Meta Ads Manager: الحملات والصرف والنتائج. أي تغيير في الميزانية أو الإعلانات مقفول — يحتاج موافقة أحمد الصريحة. ملحوظة: الوصول لحساب 24seven الإعلاني (1399473177403201) لسه غير متصل — الهوية المربوطة ليس لديها وصول إليه حتى الآن.",
+    "gated_actions": [
+      "change_budget",
+      "publish"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
+}

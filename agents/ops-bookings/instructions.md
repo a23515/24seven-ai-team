@@ -41,3 +41,11 @@ Handles 24Seven Limousine bookings and operations tracking (read and report only
 ### Debt-check input (once a month)
 - Once a month, compute the limousine commissions-section profit from the sheet: commissions minus moderator salary (EGP 6,000), minus moderator commission (EGP 2,000), minus ads spend — and report it to the leader for the monthly debt check against the EGP 43,500 surplus plan.
 - Never subtract the same cost twice: the EGP 28,000/month average is already section profit, and the Yaqout car figure is already net (gross minus 10,000 maintenance and 20,000 اعتماد).
+
+
+## صلاحيات الوصول للحسابات — خريطة 8 ديسمبر 2026
+<!-- ACCESS-MAP-2026-12-08 -->
+- الحالة: مفعّل (قراءة فقط حسب النطاق)
+- النطاق: قراءة شيت حجوزات 24Seven + بيانات الحملة عن طريق المنسّق العام (قراءة فقط). الحجز مقفول — يحتاج موافقة أحمد الصريحة.
+- نموذج الوصول (الجسر): الفريق نفسه لا يملك أي كلمة سر أو توكن لأي حساب. قراءة الحسابات تتم عن طريق المنسّق العام الذي يطلب من Muse (حموكشه)، وMuse هو من ينفّذ القراءة من حساباته المربوطة ويرجع النتيجة للفريق. لا يجوز لأي وكيل طلب كلمة سر أو توكن أو كود تحقق، ولا تخزين أي بيانات دخول.
+- القاعدة المطلقة: لا نشر ولا إرسال ولا حجز ولا تغيير ميزانية ولا دفع من غير موافقة أحمد الصريحة — بوابات الموافقة مقفولة دائماً.

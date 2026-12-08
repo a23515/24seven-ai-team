@@ -25,5 +25,13 @@
   "tools": [
     "task_queue",
     "memory"
-  ]
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة صفحات فيسبوك + إنستجرام + Insights للفيديوهات (قراءة فقط). النشر مقفول — يحتاج موافقة أحمد الصريحة.",
+    "gated_actions": [
+      "publish"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
 }

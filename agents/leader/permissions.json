@@ -1,1 +1,34 @@
-{"can_book":false,"can_change_budget":false,"can_publish":false,"can_send":false,"forbidden":["publishing without Ahmad's explicit approval","sending messages without Ahmad's explicit approval","booking without Ahmad's explicit approval","changing any budget","inventing prices, facts, or credentials","mixing the 24Seven and Elnour WhatsApp numbers","using AI-generated images"],"model":"strong","needs_approval_for":["publishing anything","sending any message to a customer","booking anything","changing any budget","assigning work outside the task queue"],"tools":["task_queue","memory","read_only_reports"]}
+{
+  "can_book": false,
+  "can_change_budget": false,
+  "can_publish": false,
+  "can_send": false,
+  "forbidden": [
+    "publishing without Ahmad's explicit approval",
+    "sending messages without Ahmad's explicit approval",
+    "booking without Ahmad's explicit approval",
+    "changing any budget",
+    "inventing prices, facts, or credentials",
+    "mixing the 24Seven and Elnour WhatsApp numbers",
+    "using AI-generated images"
+  ],
+  "model": "strong",
+  "needs_approval_for": [
+    "publishing anything",
+    "sending any message to a customer",
+    "booking anything",
+    "changing any budget",
+    "assigning work outside the task queue"
+  ],
+  "tools": [
+    "task_queue",
+    "memory",
+    "read_only_reports"
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "المنسّق العام فقط — يوجّه الطلبات بين الفرق، ولا ينفّذ أي إجراء مباشر على أي حساب.",
+    "gated_actions": [],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
+}

@@ -1,1 +1,31 @@
-{"can_book":false,"can_change_budget":false,"can_publish":false,"can_send":false,"forbidden":["publishing anything without Ahmad's explicit approval","sending messages to customers","inventing prices, facts, or credentials","using AI-generated images or music suggestions for image ads","using Elnour content or numbers in 24Seven copy","contacting Ahmad directly"],"model":"local","needs_approval_for":["publishing anything","any copy that needs a fact not in the verified facts"],"tools":["memory","task_queue"]}
+{
+  "can_book": false,
+  "can_change_budget": false,
+  "can_publish": false,
+  "can_send": false,
+  "forbidden": [
+    "publishing anything without Ahmad's explicit approval",
+    "sending messages to customers",
+    "inventing prices, facts, or credentials",
+    "using AI-generated images or music suggestions for image ads",
+    "using Elnour content or numbers in 24Seven copy",
+    "contacting Ahmad directly"
+  ],
+  "model": "local",
+  "needs_approval_for": [
+    "publishing anything",
+    "any copy that needs a fact not in the verified facts"
+  ],
+  "tools": [
+    "memory",
+    "task_queue"
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة صفحات فيسبوك + إنستجرام + Insights لدراسة الأداء (قراءة فقط). النشر مقفول — يحتاج موافقة أحمد الصريحة، ويجب أن يرى أحمد التصميم الفعلي قبل النشر.",
+    "gated_actions": [
+      "publish"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
+}

@@ -39,3 +39,11 @@ Drafts replies to 24Seven Limousine customers (drafts only — never sends witho
 ### Quiet-customer follow-ups
 - Draft ONE short follow-up per customer who went quiet: straight to the point, no repeated greeting, answer any open question first, then one specific question and one clear next step.
 - Drafts only — nothing is sent without Ahmad's approval.
+
+
+## صلاحيات الوصول للحسابات — خريطة 8 ديسمبر 2026
+<!-- ACCESS-MAP-2026-12-08 -->
+- الحالة: مفعّل (قراءة فقط حسب النطاق)
+- النطاق: قراءة Messenger + Instagram Messages + تجهيز مسودات ردود (قراءة ومسودات فقط). الإرسال مقفول — يحتاج موافقة أحمد الصريحة.
+- نموذج الوصول (الجسر): الفريق نفسه لا يملك أي كلمة سر أو توكن لأي حساب. قراءة الحسابات تتم عن طريق المنسّق العام الذي يطلب من Muse (حموكشه)، وMuse هو من ينفّذ القراءة من حساباته المربوطة ويرجع النتيجة للفريق. لا يجوز لأي وكيل طلب كلمة سر أو توكن أو كود تحقق، ولا تخزين أي بيانات دخول.
+- القاعدة المطلقة: لا نشر ولا إرسال ولا حجز ولا تغيير ميزانية ولا دفع من غير موافقة أحمد الصريحة — بوابات الموافقة مقفولة دائماً.

@@ -25,5 +25,13 @@
   "tools": [
     "task_queue",
     "memory"
-  ]
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة Google Sheets + قراءة البنك (قراءة فقط). ممنوع تماماً أي دفع أو تحويل أو تغيير في أي حساب بنكي.",
+    "gated_actions": [
+      "pay"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
 }

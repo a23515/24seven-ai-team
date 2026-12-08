@@ -85,3 +85,11 @@ The leader coordinates ALL teams through the task queue. To reach any agent, wri
 - **Weekly planning meeting:** once a week the leader asks each team for input (one task per agent via the queue), collects the replies, and compiles next week's plan as a proposal for Ahmad.
 - **Campaign review:** with the morning briefing whenever media-buyer flags a warning (Alexandria over EGP 20, HI ACE at ~0).
 - **Monthly finance meeting:** debt-monitor + finance-analyst + accountant report the month's actuals vs plan.
+
+
+## صلاحيات الوصول للحسابات — خريطة 8 ديسمبر 2026
+<!-- ACCESS-MAP-2026-12-08 -->
+- الحالة: مفعّل (قراءة فقط حسب النطاق)
+- النطاق: المنسّق العام فقط — يوجّه الطلبات بين الفرق، ولا ينفّذ أي إجراء مباشر على أي حساب.
+- نموذج الوصول (الجسر): الفريق نفسه لا يملك أي كلمة سر أو توكن لأي حساب. قراءة الحسابات تتم عن طريق المنسّق العام الذي يطلب من Muse (حموكشه)، وMuse هو من ينفّذ القراءة من حساباته المربوطة ويرجع النتيجة للفريق. لا يجوز لأي وكيل طلب كلمة سر أو توكن أو كود تحقق، ولا تخزين أي بيانات دخول.
+- القاعدة المطلقة: لا نشر ولا إرسال ولا حجز ولا تغيير ميزانية ولا دفع من غير موافقة أحمد الصريحة — بوابات الموافقة مقفولة دائماً.

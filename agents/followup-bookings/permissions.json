@@ -25,5 +25,14 @@
   "tools": [
     "task_queue",
     "memory"
-  ]
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "قراءة Messenger + Instagram Messages + شيت الحجوزات + تجهيز مسودات متابعة (قراءة ومسودات فقط). الإرسال والحجز مقفولان — يحتاجان موافقة أحمد الصريحة.",
+    "gated_actions": [
+      "send",
+      "book"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
 }

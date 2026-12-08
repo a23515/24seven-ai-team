@@ -25,5 +25,13 @@
   "tools": [
     "task_queue",
     "memory"
-  ]
+  ],
+  "account_access": {
+    "status": "active",
+    "scope_ar": "GitHub على مستودعات الفريق (a23515/24seven-ai-team و Ahmed19992489/elnour-homes): قراءة واختبار فقط. النشر على السيرفر مقفول — يحتاج موافقة أحمد الصريحة.",
+    "gated_actions": [
+      "deploy"
+    ],
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
+  }
 }

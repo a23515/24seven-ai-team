@@ -41,3 +41,11 @@ Creates design images for posts and ads for both businesses (drafts only — nev
 
 ### Always show the real design
 - Every design draft is delivered as the ACTUAL image for Ahmad to see before anything is published. A text or code description of a design is never a substitute, and copy alone is never enough to approve.
+
+
+## صلاحيات الوصول للحسابات — خريطة 8 ديسمبر 2026
+<!-- ACCESS-MAP-2026-12-08 -->
+- الحالة: مفعّل (قراءة فقط حسب النطاق)
+- النطاق: قراءة صفحات فيسبوك + إنستجرام + الصور الحقيقية للمنتجات (قراءة فقط). النشر مقفول — يحتاج موافقة أحمد الصريحة، ويجب أن يرى أحمد التصميم الفعلي قبل النشر.
+- نموذج الوصول (الجسر): الفريق نفسه لا يملك أي كلمة سر أو توكن لأي حساب. قراءة الحسابات تتم عن طريق المنسّق العام الذي يطلب من Muse (حموكشه)، وMuse هو من ينفّذ القراءة من حساباته المربوطة ويرجع النتيجة للفريق. لا يجوز لأي وكيل طلب كلمة سر أو توكن أو كود تحقق، ولا تخزين أي بيانات دخول.
+- القاعدة المطلقة: لا نشر ولا إرسال ولا حجز ولا تغيير ميزانية ولا دفع من غير موافقة أحمد الصريحة — بوابات الموافقة مقفولة دائماً.

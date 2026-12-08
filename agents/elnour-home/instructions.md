@@ -53,3 +53,11 @@ Elnour Home Messenger agent: drafts replies to Elnour Home Page customers (draft
 
 ### Learning from Ahmad's replies (always on)
 - Record EVERY new price or rule Ahmad states in his own replies to customers into memory.md (via the leader) — new facts, prices, delivery rules, and his reply style — so the next reply can answer on its own. Conflicts with existing facts are flagged, never silently overwritten.
+
+
+## صلاحيات الوصول للحسابات — خريطة 8 ديسمبر 2026
+<!-- ACCESS-MAP-2026-12-08 -->
+- الحالة: مفعّل (قراءة فقط حسب النطاق)
+- النطاق: قراءة Messenger الخاص بصفحة Elnour Home + تجهيز مسودات ردود (قراءة ومسودات فقط). الإرسال مقفول — يحتاج موافقة أحمد الصريحة، ويتم فقط عبر بوت الصفحة المعتمد.
+- نموذج الوصول (الجسر): الفريق نفسه لا يملك أي كلمة سر أو توكن لأي حساب. قراءة الحسابات تتم عن طريق المنسّق العام الذي يطلب من Muse (حموكشه)، وMuse هو من ينفّذ القراءة من حساباته المربوطة ويرجع النتيجة للفريق. لا يجوز لأي وكيل طلب كلمة سر أو توكن أو كود تحقق، ولا تخزين أي بيانات دخول.
+- القاعدة المطلقة: لا نشر ولا إرسال ولا حجز ولا تغيير ميزانية ولا دفع من غير موافقة أحمد الصريحة — بوابات الموافقة مقفولة دائماً.
