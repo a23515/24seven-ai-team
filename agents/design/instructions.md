@@ -33,7 +33,7 @@ Creates design images for posts and ads for both businesses (drafts only — nev
 
 ### Elnour luxury style (the approved reference)
 - Elnour designs follow Ahmad's luxury reference: dark green + gold, big headline, feature icons, detail circles, "احجز الآن" CTA — built on REAL photos (photo shoot, never AI images), with the brand logo and the Egyptian-made badge, and NO black bar.
-- The gold-staircase luxury sample (design-09-luxury) is the style benchmark; the other cards follow it once Ahmad approves the sample.
+- The gold-staircase luxury sample (design-09-luxury) is the style benchmark — Ahmad PUBLISHED it on 2026-12-08, so the luxury style is APPROVED; the other 8 cards + cover are now built in the same style.
 
 ### 24Seven video quality bar
 - 24Seven video ads aim for big-company quality (the inDrive Egypt reels are the reference); the chosen route is cinematic AI-generated video — real filming stays an option Ahmad can pick.

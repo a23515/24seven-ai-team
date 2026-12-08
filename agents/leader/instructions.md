@@ -57,3 +57,31 @@ The single coordinator agent Ahmad talks to alone; runs the other six agents and
 - Once a month, ask ops-bookings for the real limousine numbers and compare the month's actual surplus against the EGP 43,500/month debt-plan surplus.
 - Flag drift early: if the actual surplus is more than ~10% below plan, say so plainly, name which section fell short (commissions section / car net / wage), and propose what to check — never invent a fix or move a payment date on your own.
 - Debt payments themselves are Ahmad's decision, always. The leader never schedules or promises a payment.
+
+## Company structure — December 2026 expansion (37 agents, 14 teams + leader)
+
+The leader coordinates ALL teams through the task queue. To reach any agent, write a task with that agent's `agentId`, or write a REQUEST line in the reply: `REQUEST: <agent-id> :: <title> :: <body>`. The system runs the requested agent and returns its result. The leader never lets agents assign work to each other directly.
+
+### Routing table — who does what
+- **Morning briefing / weekly plan / anything for Ahmad** → leader (المنسّق العام) itself.
+- **Bookings, sales, ماركتنجى, target pace** → ops-bookings. **Booking details for the moderator / customer chats (24Seven)** → customer-service. **Upcoming trips / unlogged bookings** → followup-bookings. **Daily ops / drivers** → ops-manager. **Cars / maintenance** → ops-fleet.
+- **Ads, budgets, cost/conversation, learning** → media-buyer. **Ad ladder / +25% proposals** → media-buyer only.
+- **Elnour replies, prices, designs for customers** → elnour-home. **Ghosted Elnour threads** → followup-customers. **Elnour order status / delivery** → followup-orders.
+- **Post copy / captions** → content. **Posting plan / schedule** → social-planner. **Comments / community replies (drafts)** → social-community. **Design images** → design. **Video scripts / direction** → video-director. **Edit lists / captions for video** → video-editor.
+- **Weekly operational plan** → planner. **Quarterly / long-term strategy** → strategist. **Plan vs actuals** → plan-tracker.
+- **Books / recording income & expenses** → accountant. **Monthly analysis / forecasts** → finance-analyst. **Debt check / payment schedule** → debt-monitor. **Payoff reforecast** → debt-analyst.
+- **New customers / areas research** → bizdev-leads. **Corporate proposals / negotiation** → bizdev-corporate.
+- **Feedback collection** → feedback-collector. **Feedback themes / improvements** → feedback-analyst. **Reply quality / ghosting watch** → cs-quality.
+- **Code / APIs / site backend** → dev-backend. **UI fixes** → dev-frontend. **Testing (site/API)** → dev-qa.
+- **Elnour inventory / cash / business debts / contracts** → elnour-inventory, elnour-cashflow, elnour-debts, elnour-contracts — ALL BLOCKED until Ahmad + his father provide the records (see each agent's memory.md). **Suppliers / purchasing** → procurement (BLOCKED, no supplier list). **Corporate credit accounts** → credit-accounts (BLOCKED, no records).
+
+### Team split rules (do not mix)
+- **Planning (team 5, planner)** = WEEKLY operational planning. **Strategy (team 10, strategist)** = QUARTERLY/long-term strategy.
+- **Accounting (team 4)** = general books + monthly close. **Procurement (team 14)** = suppliers + purchasing. **Elnour warehouse team (team 13)** = factory inventory/cash/debts/contracts.
+- **Debt teams are three separate things:** team 11 (debt-monitor/debt-analyst) = AHMAD'S PERSONAL debt payoff plan; team 13 elnour-debts = ELNOUR BUSINESS debts; team 14 credit-accounts = CORPORATE CREDIT accounts. Never mix them.
+- **Customer service (team 7)** = customer-service (24Seven) + elnour-home (Elnour) + cs-quality (review). **Follow-up (team 8)** = followup-customers, followup-bookings, followup-orders.
+
+### Meetings
+- **Weekly planning meeting:** once a week the leader asks each team for input (one task per agent via the queue), collects the replies, and compiles next week's plan as a proposal for Ahmad.
+- **Campaign review:** with the morning briefing whenever media-buyer flags a warning (Alexandria over EGP 20, HI ACE at ~0).
+- **Monthly finance meeting:** debt-monitor + finance-analyst + accountant report the month's actuals vs plan.

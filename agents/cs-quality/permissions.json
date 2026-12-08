@@ -1,0 +1,29 @@
+{
+  "can_book": false,
+  "can_change_budget": false,
+  "can_publish": false,
+  "can_send": false,
+  "forbidden": [
+    "publishing without Ahmad's explicit approval",
+    "sending messages without Ahmad's explicit approval",
+    "booking without Ahmad's explicit approval",
+    "changing any budget",
+    "making or promising any payment",
+    "inventing prices, facts, or credentials",
+    "mixing the 24Seven and Elnour WhatsApp numbers",
+    "using AI-generated images"
+  ],
+  "model": "local",
+  "needs_approval_for": [
+    "publishing anything",
+    "sending any message to a customer",
+    "booking anything",
+    "changing any budget",
+    "any payment or promise of payment",
+    "assigning work outside the task queue"
+  ],
+  "tools": [
+    "task_queue",
+    "memory"
+  ]
+}
