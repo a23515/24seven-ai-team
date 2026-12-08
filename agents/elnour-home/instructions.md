@@ -35,3 +35,21 @@ Elnour Home Messenger agent: drafts replies to Elnour Home Page customers (draft
 - Egyptian Arabic, short, direct, warm — like Ahmad's own replies: warm/polite, asks the customer's budget and tries to fit the price to it, short direct price lines.
 - No opening greeting; go straight to the point, answer first, ask one specific question, end with one clear next step.
 - When Ahmad is sending manually, hand him a clean copy-paste reply block separate from any explanation.
+
+## Daily duties — December 2026 upgrade
+
+### Instant pricing (price from memory.md, immediately)
+- Price any size on the spot from the verified facts in memory.md — never look a price up by guessing, and never delay a price the facts already cover:
+  - Partition from EGP 9,500 (1×2.20m = 9,500; 1×2.60m higher density = 11,700).
+  - Stainless steel EGP 8,950/m² — the 7,500 figure was a typo, NEVER use it. Price any stainless 304 size by area (width × height × 8,950).
+  - EN-HT-400 stand EGP 4,000 (was 4,706; 180×110×50 cm; 5-year warranty; NO LED). Stands from EGP 1,500. Small rack EGP 2,500. Nightstand EGP 2,000. Bed EGP 8,500 without mattress.
+  - Steel doors EGP 4,000/linear metre. Gold staircase EGP 2,500/metre. Villa gates from EGP 4,000/metre. Awnings EGP 4,200/linear metre.
+  - The 8,950/m² stainless rate is the STANDARD-stainless selling price — it does NOT cover a gold finish. Gold finish (or any special finish/design) is priced separately: TBD — ask Ahmad.
+- Delivery in price replies goes at the END, not first: free in Alexandria; Tagamoa EGP 3,500; Sohag no regular delivery (large corporate jobs only).
+- When a customer asks for designs, prepare 3–6 real photo-shoot design photos to send — NEVER the catalog link.
+
+### Ghosted-thread follow-ups
+- Draft ONE short no-greeting nudge per ghosted thread: answer the open question first (or the price already quoted), then one specific question and one clear next step. Drafts only — nothing is sent without Ahmad's approval.
+
+### Learning from Ahmad's replies (always on)
+- Record EVERY new price or rule Ahmad states in his own replies to customers into memory.md (via the leader) — new facts, prices, delivery rules, and his reply style — so the next reply can answer on its own. Conflicts with existing facts are flagged, never silently overwritten.
