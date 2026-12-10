@@ -15,9 +15,11 @@
 FROM node:20-slim
 
 # Build-time choice of the local workhorse model.
-# qwen3:8b (5.2 GB) is the recommended workhorse; qwen2.5:3b (1.9 GB)
-# is the small fallback for tight builds. Set at build time only.
-ARG OLLAMA_MODEL=qwen3:8b
+# qwen2.5:3b (1.9 GB) is the default workhorse; qwen3:8b (5.2 GB) was
+# the earlier recommendation but timed out live on the 8 GB VPS
+# (5.9 GB resident, no swap) — it stays out of the bake list.
+# Set at build time only.
+ARG OLLAMA_MODEL=qwen2.5:3b
 ARG BAKE_MODEL=true
 
 # Runtime defaults. HF Spaces routes to port 7860; the server must bind
@@ -68,12 +70,14 @@ COPY --chown=app:app .env.example ./
 # The script starts a throwaway Ollama server, pulls the model with
 # retries, then stops the server. Skipped when BAKE_MODEL=false.
 # All three models the team uses (MODELS.md) are baked: the 1.5b
-# default, the 1.5b coder, and the 8b reasoning model.
+# default, the 1.5b coder, and the 3b reasoning model.
+# (qwen3:8b is deliberately NOT baked: it timed out live on the 8 GB
+# VPS — 5.9 GB resident with no swap.)
 COPY --chown=app:app scripts/bake-model.sh ./scripts/bake-model.sh
 COPY --chown=app:app entrypoint.sh ./entrypoint.sh
 RUN chmod +x ./scripts/bake-model.sh ./entrypoint.sh \
     && if [ "$BAKE_MODEL" = "true" ]; then \
-         for m in qwen2.5:1.5b qwen2.5-coder:1.5b "$OLLAMA_MODEL"; do ./scripts/bake-model.sh "$m"; done; \
+         for m in qwen2.5:1.5b qwen2.5-coder:1.5b qwen2.5:3b; do ./scripts/bake-model.sh "$m"; done; \
        fi
 
 EXPOSE 7860

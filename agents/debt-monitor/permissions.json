@@ -20,7 +20,7 @@
     "using AI-generated images"
   ],
   "model": "local",
-  "model_name": "qwen3:8b",
+  "model_name": "qwen2.5:3b",
   "needs_approval_for": [
     "publishing anything",
     "sending any message to a customer",

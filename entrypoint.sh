@@ -8,7 +8,11 @@
 set -euo pipefail
 
 # Space-separated list; OLLAMA_MODELS env wins when set.
-MODELS="${OLLAMA_MODELS:-qwen2.5:1.5b qwen2.5-coder:1.5b qwen3:8b}"
+# NOTE (2026-12-10): qwen3:8b is NOT in this list — it is baked in the
+# image and still on disk, but it timed out live (5.9 GB resident, no
+# swap on the 8 GB box, with other models resident). The stronger local
+# model in use is qwen2.5:3b instead.
+MODELS="${OLLAMA_MODELS:-qwen2.5:1.5b qwen2.5-coder:1.5b qwen2.5:3b}"
 
 echo "[entrypoint] starting Ollama..."
 ollama serve > /tmp/ollama.log 2>&1 &
