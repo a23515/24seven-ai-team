@@ -27,6 +27,12 @@ export async function ollamaHealthy() {
  * @param {Array<{role:string, content:string}>} messages
  * @param {string} [modelName] per-agent model override (see MODELS.md)
  * @returns {Promise<string>} assistant text
+ *
+ * NOTE (2026-12-10): timeout is 10 min, not 3 — CPU inference on the
+ * 4-vCPU VPS is slow (qwen2.5:3b took ~2m50s for a long prompt on its
+ * first load) and tasks run async anyway, so a tight timeout only
+ * kills good work. num_predict caps the reply at ~800 tokens so a
+ * verbose agent can't run forever.
  */
 export async function chatLocal(messages, modelName) {
   const model = localModelName(modelName);
@@ -37,9 +43,9 @@ export async function chatLocal(messages, modelName) {
       model,
       messages,
       stream: false,
-      options: { temperature: 0.2 },
+      options: { temperature: 0.2, num_predict: 800 },
     }),
-    signal: AbortSignal.timeout(180000),
+    signal: AbortSignal.timeout(600000),
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
