@@ -19,8 +19,8 @@
     "using Elnour content or numbers in 24Seven copy",
     "contacting Ahmad directly"
   ],
-  "model": "local",
-  "model_name": "qwen2.5:1.5b",
+  "model": "strong",
+  "model_name": "gemini-3.5-flash-lite",
   "needs_approval_for": [
     "publishing anything",
     "any copy that needs a fact not in the verified facts"
