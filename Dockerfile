@@ -58,13 +58,17 @@ COPY --chown=app:app agents ./agents
 COPY --chown=app:app data/campaign-dec-2026.json ./data/campaign-dec-2026.json
 COPY --chown=app:app .env.example ./
 
-# Bake the local model into the image so cold starts are fast.
+# Bake the local models into the image so cold starts are fast.
 # The script starts a throwaway Ollama server, pulls the model with
 # retries, then stops the server. Skipped when BAKE_MODEL=false.
+# All three models the team uses (MODELS.md) are baked: the 1.5b
+# default, the 1.5b coder, and the 8b reasoning model.
 COPY --chown=app:app scripts/bake-model.sh ./scripts/bake-model.sh
 COPY --chown=app:app entrypoint.sh ./entrypoint.sh
 RUN chmod +x ./scripts/bake-model.sh ./entrypoint.sh \
-    && if [ "$BAKE_MODEL" = "true" ]; then ./scripts/bake-model.sh "$OLLAMA_MODEL"; fi
+    && if [ "$BAKE_MODEL" = "true" ]; then \
+         for m in qwen2.5:1.5b qwen2.5-coder:1.5b "$OLLAMA_MODEL"; do ./scripts/bake-model.sh "$m"; done; \
+       fi
 
 EXPOSE 7860
 

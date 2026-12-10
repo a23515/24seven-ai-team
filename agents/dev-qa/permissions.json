@@ -1,4 +1,12 @@
 {
+  "account_access": {
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens",
+    "gated_actions": [
+      "deploy"
+    ],
+    "scope_ar": "GitHub على مستودعات الفريق (a23515/24seven-ai-team و Ahmed19992489/elnour-homes): قراءة واختبار فقط. النشر على السيرفر مقفول — يحتاج موافقة أحمد الصريحة. ملفات: قراءة وكتابة كود داخل مستودعات الفريق فقط — ولا وصول لأي ملف خارجها، ولا لكلمات سر أو أسرار أبداً.",
+    "status": "active"
+  },
   "can_book": false,
   "can_change_budget": false,
   "can_publish": false,
@@ -14,6 +22,7 @@
     "using AI-generated images"
   ],
   "model": "local",
+  "model_name": "qwen2.5-coder:1.5b",
   "needs_approval_for": [
     "publishing anything",
     "sending any message to a customer",
@@ -24,14 +33,8 @@
   ],
   "tools": [
     "task_queue",
-    "memory"
-  ],
-  "account_access": {
-    "status": "active",
-    "scope_ar": "GitHub على مستودعات الفريق (a23515/24seven-ai-team و Ahmed19992489/elnour-homes): قراءة واختبار فقط. النشر على السيرفر مقفول — يحتاج موافقة أحمد الصريحة.",
-    "gated_actions": [
-      "deploy"
-    ],
-    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
-  }
+    "memory",
+    "read_files",
+    "write_files"
+  ]
 }

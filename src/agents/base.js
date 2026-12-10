@@ -5,8 +5,8 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chatLocal } from '../models/local.js';
-import { chatStrong } from '../models/strong.js';
+import { chatLocal, localModelName } from '../models/local.js';
+import { chatStrong, strongModelName } from '../models/strong.js';
 
 const agentsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../agents');
 
@@ -31,6 +31,11 @@ export async function listAgents() {
       agents.push({
         id,
         model: agent.permissions.model,
+        // Each agent's own model (MODELS.md). Falls back to the tier
+        // default when model_name is not set in permissions.json.
+        model_name:
+          agent.permissions.model_name ||
+          (agent.permissions.model === 'strong' ? strongModelName() : localModelName()),
         tools: agent.permissions.tools || [],
         can_publish: agent.permissions.can_publish,
         can_send: agent.permissions.can_send,
@@ -62,8 +67,13 @@ export function buildSystemPrompt(agent, extraContext = '') {
 }
 
 /**
- * Run any agent by id with its own model.
- * @returns {Promise<{agentId:string, model:string, text:string}>}
+ * Run any agent by id with its OWN model.
+ * Each agent has its own model_name in permissions.json (MODELS.md),
+ * its own instructions.md + memory.md, and every run builds a fresh
+ * message list from that agent's own files only — no conversation
+ * state is shared between agents. The returned model_name is the
+ * exact model that answered, so the leader's history records it.
+ * @returns {Promise<{agentId:string, model:string, model_name:string, text:string}>}
  */
 export async function runAgent(id, task, extraContext = '') {
   const agent = await loadAgent(id);
@@ -72,6 +82,9 @@ export async function runAgent(id, task, extraContext = '') {
     { role: 'user', content: `المهمة: ${task.title}\n${task.body || ''}` },
   ];
   const model = agent.permissions.model;
-  const text = model === 'strong' ? await chatStrong(messages) : await chatLocal(messages);
-  return { agentId: id, model, text };
+  const modelName =
+    agent.permissions.model_name ||
+    (model === 'strong' ? strongModelName() : localModelName());
+  const text = model === 'strong' ? await chatStrong(messages, modelName) : await chatLocal(messages, modelName);
+  return { agentId: id, model, model_name: modelName, text };
 }

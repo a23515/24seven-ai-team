@@ -30,6 +30,12 @@ export function createApp() {
       ok: true,
       local_model: { name: localModelName(), reachable: await ollamaHealthy() },
       strong_model: { name: strongModelName(), configured: strongConfigured() },
+      // Every agent's own model (MODELS.md) — live from permissions.json.
+      agent_models: (await listAgents()).map((a) => ({
+        id: a.id,
+        model: a.model,
+        model_name: a.model_name,
+      })),
     });
   });
 
@@ -68,7 +74,15 @@ export function createApp() {
   });
 
   app.post('/api/approvals/:id/approve', async (req, res) => {
-    const approval = await decideApproval(req.params.id, 'approved', req.body?.decidedBy || 'ahmad');
+    // Hard boundary (2026-12-10): ONLY Ahmad can decide an approval.
+    // The leader may prepare a gated action and request approval, but
+    // it can never approve one itself — and neither can any agent.
+    // A caller that passes any other decidedBy is refused, not recorded.
+    const decidedBy = req.body?.decidedBy || 'ahmad';
+    if (decidedBy !== 'ahmad') {
+      return res.status(403).json({ error: 'only Ahmad can decide approvals' });
+    }
+    const approval = await decideApproval(req.params.id, 'approved', decidedBy);
     if (!approval) return res.status(404).json({ error: 'approval not found' });
     const task = await getTask(approval.taskId);
     if (task) {
@@ -81,7 +95,12 @@ export function createApp() {
   });
 
   app.post('/api/approvals/:id/reject', async (req, res) => {
-    const approval = await decideApproval(req.params.id, 'rejected', req.body?.decidedBy || 'ahmad');
+    // Same hard boundary as approve: only Ahmad decides.
+    const decidedBy = req.body?.decidedBy || 'ahmad';
+    if (decidedBy !== 'ahmad') {
+      return res.status(403).json({ error: 'only Ahmad can decide approvals' });
+    }
+    const approval = await decideApproval(req.params.id, 'rejected', decidedBy);
     if (!approval) return res.status(404).json({ error: 'approval not found' });
     const task = await getTask(approval.taskId);
     if (task) {

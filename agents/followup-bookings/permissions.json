@@ -1,4 +1,13 @@
 {
+  "account_access": {
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens",
+    "gated_actions": [
+      "send",
+      "book"
+    ],
+    "scope_ar": "قراءة Messenger + Instagram Messages + شيت الحجوزات + تجهيز مسودات متابعة (قراءة ومسودات فقط). الإرسال والحجز مقفولان — يحتاجان موافقة أحمد الصريحة. حساب إنستجرام 24sevenlimousine متصل الآن (محتوى ورسائل) — القراءة عن طريق المنسّق العام.",
+    "status": "active"
+  },
   "can_book": false,
   "can_change_budget": false,
   "can_publish": false,
@@ -14,6 +23,7 @@
     "using AI-generated images"
   ],
   "model": "local",
+  "model_name": "qwen2.5:1.5b",
   "needs_approval_for": [
     "publishing anything",
     "sending any message to a customer",
@@ -24,15 +34,7 @@
   ],
   "tools": [
     "task_queue",
-    "memory"
-  ],
-  "account_access": {
-    "status": "active",
-    "scope_ar": "قراءة Messenger + Instagram Messages + شيت الحجوزات + تجهيز مسودات متابعة (قراءة ومسودات فقط). الإرسال والحجز مقفولان — يحتاجان موافقة أحمد الصريحة.",
-    "gated_actions": [
-      "send",
-      "book"
-    ],
-    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
-  }
+    "memory",
+    "read_sheet"
+  ]
 }

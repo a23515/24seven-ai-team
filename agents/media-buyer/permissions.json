@@ -1,4 +1,13 @@
 {
+  "account_access": {
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens",
+    "gated_actions": [
+      "change_budget",
+      "publish"
+    ],
+    "scope_ar": "قراءة فقط في Meta Ads Manager: الحملات والصرف والنتائج — حسابا 24seven official (1399473177403201) وNour Hashem (603229726906710، EGP) متصلان وقابلان للقراءة. أي تغيير في الميزانية أو الإعلانات مقفول — يحتاج موافقة أحمد الصريحة.",
+    "status": "active"
+  },
   "can_book": false,
   "can_change_budget": false,
   "can_publish": false,
@@ -15,6 +24,7 @@
     "contacting Ahmad directly"
   ],
   "model": "strong",
+  "model_name": "gemini-2.5-flash",
   "needs_approval_for": [
     "changing any budget",
     "pausing or starting any ad",
@@ -26,14 +36,5 @@
     "read_sheet",
     "memory",
     "task_queue"
-  ],
-  "account_access": {
-    "status": "active",
-    "scope_ar": "قراءة فقط في Meta Ads Manager: الحملات والصرف والنتائج. أي تغيير في الميزانية أو الإعلانات مقفول — يحتاج موافقة أحمد الصريحة. ملحوظة: الوصول لحساب 24seven الإعلاني (1399473177403201) لسه غير متصل — الهوية المربوطة ليس لديها وصول إليه حتى الآن.",
-    "gated_actions": [
-      "change_budget",
-      "publish"
-    ],
-    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
-  }
+  ]
 }

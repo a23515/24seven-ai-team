@@ -1,4 +1,12 @@
 {
+  "account_access": {
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens",
+    "gated_actions": [
+      "publish"
+    ],
+    "scope_ar": "قراءة صفحات فيسبوك + إنستجرام + الصور الحقيقية للمنتجات (قراءة فقط). النشر مقفول — يحتاج موافقة أحمد الصريحة، ويجب أن يرى أحمد التصميم الفعلي قبل النشر. ملفات: قراءة وكتابة داخل مساحة عمل الفريق والمستودعات فقط — ولا وصول لأي ملف خارجها، ولا لكلمات سر أو أسرار أبداً. حساب إنستجرام 24sevenlimousine متصل الآن (محتوى ورسائل) — القراءة عن طريق المنسّق العام.",
+    "status": "active"
+  },
   "can_book": false,
   "can_change_budget": false,
   "can_publish": false,
@@ -13,6 +21,7 @@
     "contacting Ahmad directly"
   ],
   "model": "local",
+  "model_name": "qwen2.5:1.5b",
   "needs_approval_for": [
     "publishing anything",
     "any design that shows a price not in the verified facts"
@@ -20,14 +29,8 @@
   "tools": [
     "image_tools",
     "memory",
-    "task_queue"
-  ],
-  "account_access": {
-    "status": "active",
-    "scope_ar": "قراءة صفحات فيسبوك + إنستجرام + الصور الحقيقية للمنتجات (قراءة فقط). النشر مقفول — يحتاج موافقة أحمد الصريحة، ويجب أن يرى أحمد التصميم الفعلي قبل النشر.",
-    "gated_actions": [
-      "publish"
-    ],
-    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
-  }
+    "task_queue",
+    "read_files",
+    "write_files"
+  ]
 }

@@ -1,4 +1,12 @@
 {
+  "account_access": {
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens",
+    "gated_actions": [
+      "send"
+    ],
+    "scope_ar": "الويب العام + الصفحات العامة على فيسبوك للبحث فقط (مصادر عامة). لا دخول لأي حساب ولا مراسلة أي جهة.",
+    "status": "active"
+  },
   "can_book": false,
   "can_change_budget": false,
   "can_publish": false,
@@ -14,6 +22,7 @@
     "using AI-generated images"
   ],
   "model": "local",
+  "model_name": "qwen3:8b",
   "needs_approval_for": [
     "publishing anything",
     "sending any message to a customer",
@@ -25,13 +34,5 @@
   "tools": [
     "task_queue",
     "memory"
-  ],
-  "account_access": {
-    "status": "active",
-    "scope_ar": "الويب العام + الصفحات العامة على فيسبوك للبحث فقط (مصادر عامة). لا دخول لأي حساب ولا مراسلة أي جهة.",
-    "gated_actions": [
-      "send"
-    ],
-    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
-  }
+  ]
 }

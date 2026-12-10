@@ -1,4 +1,12 @@
 {
+  "account_access": {
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens",
+    "gated_actions": [
+      "publish"
+    ],
+    "scope_ar": "قراءة صفحات فيسبوك + إنستجرام + Insights للفيديوهات (قراءة فقط). النشر مقفول — يحتاج موافقة أحمد الصريحة. ملفات: قراءة وكتابة داخل مساحة عمل الفريق والمستودعات فقط — ولا وصول لأي ملف خارجها، ولا لكلمات سر أو أسرار أبداً. حساب إنستجرام 24sevenlimousine متصل الآن (محتوى ورسائل) — القراءة عن طريق المنسّق العام.",
+    "status": "active"
+  },
   "can_book": false,
   "can_change_budget": false,
   "can_publish": false,
@@ -14,6 +22,7 @@
     "using AI-generated images"
   ],
   "model": "strong",
+  "model_name": "gemini-3.5-flash-lite",
   "needs_approval_for": [
     "publishing anything",
     "sending any message to a customer",
@@ -24,14 +33,8 @@
   ],
   "tools": [
     "task_queue",
-    "memory"
-  ],
-  "account_access": {
-    "status": "active",
-    "scope_ar": "قراءة صفحات فيسبوك + إنستجرام + Insights للفيديوهات (قراءة فقط). النشر مقفول — يحتاج موافقة أحمد الصريحة.",
-    "gated_actions": [
-      "publish"
-    ],
-    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
-  }
+    "memory",
+    "read_files",
+    "write_files"
+  ]
 }

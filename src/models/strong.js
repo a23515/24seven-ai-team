@@ -22,11 +22,11 @@
 // GEMINI_MODEL.
 
 const apiKey = () => process.env.GEMINI_API_KEY || '';
-const model = () => process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const defaultModel = () => process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 
-export function strongModelName() {
-  return model();
+export function strongModelName(override) {
+  return override || defaultModel();
 }
 
 export function strongConfigured() {
@@ -36,9 +36,10 @@ export function strongConfigured() {
 /**
  * Chat with the strong model.
  * @param {Array<{role:string, content:string}>} messages
+ * @param {string} [modelName] per-agent model override (see MODELS.md)
  * @returns {Promise<string>} assistant text
  */
-export async function chatStrong(messages) {
+export async function chatStrong(messages, modelName) {
   if (!apiKey()) {
     throw new Error('Strong model not configured: set GEMINI_API_KEY in .env');
   }
@@ -49,7 +50,7 @@ export async function chatStrong(messages) {
       Authorization: `Bearer ${apiKey()}`,
     },
     body: JSON.stringify({
-      model: model(),
+      model: strongModelName(modelName),
       messages,
       max_tokens: 1500,
     }),

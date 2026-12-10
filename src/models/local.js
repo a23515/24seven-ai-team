@@ -1,11 +1,16 @@
 // Local open-model client (Ollama). No per-token billing.
 // Reads OLLAMA_HOST / OLLAMA_MODEL_LOCAL from the environment.
+// Each agent has its own model (see MODELS.md): chatLocal takes an
+// optional per-agent model name; without one it uses the env default.
+// Ollama loads models on demand and unloads idle ones, so several
+// small models can share the 8 GB server — only the model in use
+// occupies RAM.
 
 const host = () => (process.env.OLLAMA_HOST || 'http://127.0.0.1:11434').replace(/\/$/, '');
-const model = () => process.env.OLLAMA_MODEL_LOCAL || 'qwen2.5:3b';
+const defaultModel = () => process.env.OLLAMA_MODEL_LOCAL || 'qwen2.5:3b';
 
-export function localModelName() {
-  return model();
+export function localModelName(override) {
+  return override || defaultModel();
 }
 
 export async function ollamaHealthy() {
@@ -20,14 +25,16 @@ export async function ollamaHealthy() {
 /**
  * Chat with the local model.
  * @param {Array<{role:string, content:string}>} messages
+ * @param {string} [modelName] per-agent model override (see MODELS.md)
  * @returns {Promise<string>} assistant text
  */
-export async function chatLocal(messages) {
+export async function chatLocal(messages, modelName) {
+  const model = localModelName(modelName);
   const res = await fetch(`${host()}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: model(),
+      model,
       messages,
       stream: false,
       options: { temperature: 0.2 },

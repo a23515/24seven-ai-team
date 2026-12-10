@@ -1,4 +1,10 @@
 {
+  "account_access": {
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens",
+    "gated_actions": [],
+    "scope_ar": "قراءة شيت خطة سداد الديون فقط (قراءة فقط). لا وصول لأي حساب بنكي أو أي شيت آخر.",
+    "status": "active"
+  },
   "can_book": false,
   "can_change_budget": false,
   "can_publish": false,
@@ -14,6 +20,7 @@
     "using AI-generated images"
   ],
   "model": "strong",
+  "model_name": "gemini-2.5-flash",
   "needs_approval_for": [
     "publishing anything",
     "sending any message to a customer",
@@ -24,12 +31,7 @@
   ],
   "tools": [
     "task_queue",
-    "memory"
-  ],
-  "account_access": {
-    "status": "active",
-    "scope_ar": "قراءة شيت خطة سداد الديون فقط (قراءة فقط). لا وصول لأي حساب بنكي أو أي شيت آخر.",
-    "gated_actions": [],
-    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
-  }
+    "memory",
+    "read_sheet"
+  ]
 }

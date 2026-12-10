@@ -1,4 +1,12 @@
 {
+  "account_access": {
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens",
+    "gated_actions": [
+      "send"
+    ],
+    "scope_ar": "قراءة Messenger الخاص بصفحة Elnour Home + تجهيز مسودات ردود (قراءة ومسودات فقط). الإرسال مقفول — يحتاج موافقة أحمد الصريحة، ويتم فقط عبر بوت الصفحة المعتمد.",
+    "status": "active"
+  },
   "can_book": false,
   "can_change_budget": false,
   "can_publish": false,
@@ -15,6 +23,7 @@
     "contacting Ahmad directly"
   ],
   "model": "strong",
+  "model_name": "gemini-3.5-flash-lite",
   "needs_approval_for": [
     "sending any message to a customer",
     "any reply that needs a fact not in the verified facts",
@@ -25,13 +34,5 @@
     "read_catalog",
     "memory",
     "task_queue"
-  ],
-  "account_access": {
-    "status": "active",
-    "scope_ar": "قراءة Messenger الخاص بصفحة Elnour Home + تجهيز مسودات ردود (قراءة ومسودات فقط). الإرسال مقفول — يحتاج موافقة أحمد الصريحة، ويتم فقط عبر بوت الصفحة المعتمد.",
-    "gated_actions": [
-      "send"
-    ],
-    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
-  }
+  ]
 }

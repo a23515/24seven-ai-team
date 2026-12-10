@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Container entrypoint: start Ollama, make sure the local model is
+# Container entrypoint: start Ollama, make sure the local models are
 # present, then run the team API server in the foreground.
-# The model is normally baked into the image at build time; this pull
-# is only a safety net (e.g. BAKE_MODEL=false, or a fresh volume).
+# Every local model the team uses (see MODELS.md) is checked here, so
+# a container restart never silently loses one. The models are normally
+# baked into the image at build time; these pulls are only a safety net
+# (e.g. BAKE_MODEL=false, or a fresh volume).
 set -euo pipefail
 
-MODEL="${OLLAMA_MODEL_LOCAL:-qwen3:8b}"
+# Space-separated list; OLLAMA_MODELS env wins when set.
+MODELS="${OLLAMA_MODELS:-qwen2.5:1.5b qwen2.5-coder:1.5b qwen3:8b}"
 
 echo "[entrypoint] starting Ollama..."
 ollama serve > /tmp/ollama.log 2>&1 &
@@ -26,12 +29,14 @@ curl -fsS http://127.0.0.1:11434/api/tags >/dev/null 2>&1 \
 
 # `ollama show` exits 0 only when the model is present locally —
 # no grep, no tag guessing (a tag-less name never matches `ollama list`).
-if ollama show "$MODEL" >/dev/null 2>&1; then
-  echo "[entrypoint] local model present: $MODEL"
-else
-  echo "[entrypoint] local model missing, pulling $MODEL (one-time, ~5 GB for qwen3:8b)..."
-  ollama pull "$MODEL"
-fi
+for MODEL in $MODELS; do
+  if ollama show "$MODEL" >/dev/null 2>&1; then
+    echo "[entrypoint] local model present: $MODEL"
+  else
+    echo "[entrypoint] local model missing, pulling $MODEL (one-time download)..."
+    ollama pull "$MODEL"
+  fi
+done
 
 echo "[entrypoint] starting team API server on ${HOST:-0.0.0.0}:${PORT:-7860}..."
 exec node /app/src/server.js

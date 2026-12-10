@@ -1,4 +1,12 @@
 {
+  "account_access": {
+    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens",
+    "gated_actions": [
+      "book"
+    ],
+    "scope_ar": "قراءة شيت حجوزات 24Seven + بيانات الحملة عن طريق المنسّق العام (قراءة فقط). الحجز مقفول — يحتاج موافقة أحمد الصريحة.",
+    "status": "active"
+  },
   "can_book": false,
   "can_change_budget": false,
   "can_publish": false,
@@ -12,6 +20,7 @@
     "contacting Ahmad directly"
   ],
   "model": "local",
+  "model_name": "qwen2.5:1.5b",
   "needs_approval_for": [
     "booking anything",
     "changing any booking",
@@ -22,13 +31,5 @@
     "read_sheet",
     "memory",
     "task_queue"
-  ],
-  "account_access": {
-    "status": "active",
-    "scope_ar": "قراءة شيت حجوزات 24Seven + بيانات الحملة عن طريق المنسّق العام (قراءة فقط). الحجز مقفول — يحتاج موافقة أحمد الصريحة.",
-    "gated_actions": [
-      "book"
-    ],
-    "bridge": "reads go through the coordinator asking Muse (حموكشه); the team holds no passwords or tokens"
-  }
+  ]
 }
