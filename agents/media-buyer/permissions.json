@@ -24,7 +24,7 @@
     "contacting Ahmad directly"
   ],
   "model": "strong",
-  "model_name": "gemini-3.5-flash",
+  "model_name": "gemini-3.5-flash-lite",
   "needs_approval_for": [
     "changing any budget",
     "pausing or starting any ad",

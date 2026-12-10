@@ -20,7 +20,7 @@
     "using AI-generated images"
   ],
   "model": "strong",
-  "model_name": "gemini-3.5-flash",
+  "model_name": "gemini-3.5-flash-lite",
   "needs_approval_for": [
     "publishing anything",
     "sending any message to a customer",
