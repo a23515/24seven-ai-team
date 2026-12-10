@@ -19,6 +19,13 @@ services:
     environment:
       - PORT=7860
       - HOST=0.0.0.0
+      # Read-only service-account key for live Google Sheets reads
+      # (src/sheets.js). The key file lives ONLY on the host
+      # (/home/ubuntu/secrets/service-account.json, mode 600) and is
+      # bind-mounted read-only into the container — it is NEVER copied
+      # into the repo, the build context, or the image. Override the
+      # host path with SERVICE_ACCOUNT_KEY_HOST_PATH in .env if needed.
+      - GOOGLE_SERVICE_ACCOUNT_KEY_PATH=/run/secrets/service-account.json
     volumes:
       # Named volumes: state survives `docker compose down` and image
       # rebuilds. Before this, tasks.json/approvals.json lived in the
@@ -41,6 +48,9 @@ services:
       # ~/ai-team-backup-2026-12-10/tasks.json (taken 2026-12-10).
       - ai-team-data:/app/data
       - ollama-models:/home/app/.ollama
+      # Service-account key (read-only): the file stays on the host;
+      # the container only ever sees it through this read-only mount.
+      - ${SERVICE_ACCOUNT_KEY_HOST_PATH:-/home/ubuntu/secrets/service-account.json}:/run/secrets/service-account.json:ro
     restart: unless-stopped
 
 volumes:

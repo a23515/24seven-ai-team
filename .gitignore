@@ -4,3 +4,7 @@ data/tasks.json
 data/approvals.json
 data/*.tmp
 *.log
+# Service-account keys must never enter the repo (the key lives only on
+# the server, bind-mounted read-only at runtime — see docker-compose.yml).
+service-account*.json
+secrets/

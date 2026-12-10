@@ -3,6 +3,8 @@
 .github
 node_modules
 .env
+service-account*.json
+secrets/
 data/tasks.json
 data/approvals.json
 data/*.tmp

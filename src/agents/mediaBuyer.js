@@ -2,9 +2,13 @@
 // Analyses the December campaign and RECOMMENDS budget steps only.
 // It never changes a budget itself — a change_budget task is parked by
 // the leader's approval gate.
+// Campaign numbers now come from the LIVE «ماركتنجى» sheet
+// (src/sheets.js); the Dec 7 snapshot is only a labelled fallback when
+// the live read fails — never presented as current data.
 
 import { runAgent } from './base.js';
 import { loadCampaignData } from './ops.js';
+import { readRegisteredSheet, formatSheetResults } from '../sheets.js';
 
 const RULES = [
   'قواعد التحليل (ملزمة):',
@@ -18,13 +22,28 @@ const RULES = [
   '- أنت تقترح فقط. لا توقف إعلانًا ولا تغيّر ميزانية ولا تبدأ اختبارًا بنفسك.',
 ].join('\n');
 
-export async function runMediaBuyerTask(task) {
-  const data = await loadCampaignData();
-  const context = [
-    'بيانات الحملة الحقيقية الموثقة:',
-    JSON.stringify(data.campaign, null, 2),
-    JSON.stringify(data.campaign_period_dec_3_6, null, 2),
-    RULES,
-  ].join('\n');
+export async function runMediaBuyerTask(task, extraContext = '') {
+  const liveResults = await readRegisteredSheet('marketing');
+  const liveOk = liveResults.length > 0 && liveResults.every((r) => r.ok);
+  let dataContext;
+  if (liveOk) {
+    dataContext = [
+      'بيانات الحملة الحية من شيت «ماركتنجى» (قراءة مباشرة الآن عبر حساب الخدمة):',
+      formatSheetResults(liveResults),
+    ].join('\n');
+  } else {
+    // Honest fallback: say the live read failed, and label the old
+    // snapshot with its date so the agent never presents it as current.
+    const data = await loadCampaignData();
+    const failures = liveResults.filter((r) => !r.ok).map((r) => `${r.range}: ${r.error}`).join('؛ ');
+    dataContext = [
+      `تعذّرت القراءة الحية من شيت «ماركتنجى» الآن (${failures || 'unknown error'}) — قل صراحة إن البيانات الحية غير متوفرة.`,
+      'ما يلي لقطة قديمة من 2026-12-07 04:13 EET، للاسترشاد فقط — لا تعرض أرقامها كأنها حالية:',
+      'بيانات الحملة (لقطة قديمة):',
+      JSON.stringify(data.campaign, null, 2),
+      JSON.stringify(data.campaign_period_dec_3_6, null, 2),
+    ].join('\n');
+  }
+  const context = [dataContext, RULES, extraContext].filter(Boolean).join('\n\n');
   return runAgent('media-buyer', task, context);
 }

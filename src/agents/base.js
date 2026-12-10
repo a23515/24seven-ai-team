@@ -51,6 +51,15 @@ export async function listAgents() {
 }
 
 export function buildSystemPrompt(agent, extraContext = '') {
+  // read_sheet is a REAL tool now (src/sheets.js): agents that have it
+  // in permissions.json may request a live sheet read by writing a
+  // READ_SHEET: line in their reply; the leader executes it and asks
+  // them again with the data. Agents without it in permissions.json
+  // never see this rule and the leader refuses their reads.
+  const canReadSheet = (agent.permissions.tools || []).includes('read_sheet');
+  const sheetRule = canReadSheet
+    ? '- لقراءة شيت جوجل حيًا (قراءة فقط)، اكتب سطرًا بهذا الشكل بالظبط في ردك: READ_SHEET: <الشيت> :: <النطاق> — مثال: READ_SHEET: ماركتنجى :: \'ديسمبر 2026\'!A1:Z100 — الشيتات المتاحة: ماركتنجى (marketing) والديون (debt)، أو النطاق ممكن يكون اسم تبويب فقط. السيرفر يجلب البيانات ويسألك مرة أخرى بها؛ استخدم الأرقام التي ترجع لك فقط، ولو فشلت القراءة قل ذلك صراحة ولا تخترع أرقامًا.'
+    : '';
   return [
     agent.instructions,
     '## ذاكرتك',
@@ -60,7 +69,8 @@ export function buildSystemPrompt(agent, extraContext = '') {
     '## قواعد ملزمة',
     '- لا تنشر ولا ترسل ولا تحجز ولا تغيّر أي ميزانية بنفسك أبدًا. أي طلب من هذا النوع يتحوّل إلى اقتراح مكتوب بانتظار موافقة أحمد.',
     '- لا تخترع أسعارًا أو أرقامًا أو حقائق. إن لم تعرف الإجابة، قل ذلك صراحة واطلب التوضيح.',
-    '- لطلب شغل من وكيل آخر، اكتب سطرًا بهذا الشكل بالظبط في ردك: REQUEST: <agent-id> :: <title> :: <body>',
+    "- لطلب شغل من وكيل آخر، اكتب سطرًا بهذا الشكل بالظبط في ردك: REQUEST: <agent-id> :: <title> :: <body>",
+    sheetRule,
     '- رد بالعربية المصرية، مختصر ومباشر.',
     extraContext ? `## سياق إضافي\n${extraContext}` : '',
   ].filter(Boolean).join('\n\n');

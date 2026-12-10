@@ -8,9 +8,15 @@
 import { StateGraph, Annotation, START, END } from '@langchain/langgraph';
 import { getTask, createTask, updateTask, appendHistory } from './queue.js';
 import { createApproval, isGatedAction } from './approvals.js';
-import { runAgent } from './agents/base.js';
+import { runAgent, loadAgent } from './agents/base.js';
 import { runOpsTask } from './agents/ops.js';
 import { runMediaBuyerTask } from './agents/mediaBuyer.js';
+import {
+  executeSheetRequests,
+  formatSheetResults,
+  hasSheetDirective,
+  parseSheetRequests,
+} from './sheets.js';
 
 const MAX_HOPS = 2;
 
@@ -63,11 +69,46 @@ export function parseAgentRequests(text) {
   return out;
 }
 
-async function runOneAgent(agentId, task) {
+async function runOneAgent(agentId, task, extraContext = '') {
   agentId = resolveAgentId(agentId);
-  if (agentId === 'ops-bookings') return runOpsTask(task);
-  if (agentId === 'media-buyer') return runMediaBuyerTask(task);
-  return runAgent(agentId, task);
+  if (agentId === 'ops-bookings') return runOpsTask(task, extraContext);
+  if (agentId === 'media-buyer') return runMediaBuyerTask(task, extraContext);
+  return runAgent(agentId, task, extraContext);
+}
+
+/** Does this agent actually have read_sheet in its permissions.json? */
+async function agentCanReadSheet(agentId) {
+  try {
+    const agent = await loadAgent(resolveAgentId(agentId));
+    return (agent.permissions.tools || []).includes('read_sheet');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Layer A — task directive: if the task text contains READ_SHEET:
+ * lines, execute the live reads server-side and return the values as
+ * extra context for the agent's prompt. Gated on the agent having
+ * read_sheet; a failure is reported as context, never hidden, and
+ * never replaced with stale numbers.
+ */
+async function sheetContextFor(agentId, text) {
+  if (!text || !hasSheetDirective(text)) return '';
+  if (!(await agentCanReadSheet(agentId))) {
+    return 'ملحوظة: طُلبت قراءة شيت في هذه المهمة، لكن هذا الوكيل ليس لديه أداة read_sheet في صلاحياته — لم تُنفَّذ القراءة. اطلب القراءة من المنسّق العام (leader) أو من وكيل لديه read_sheet.';
+  }
+  const results = await executeSheetRequests(text);
+  return formatSheetResults(results);
+}
+
+/** Strip READ_SHEET: lines from an agent reply (they were executed, not content). */
+function stripSheetDirectives(text) {
+  return String(text || '')
+    .split('\n')
+    .filter((line) => !/^\s*READ_SHEET:/.test(line))
+    .join('\n')
+    .trim();
 }
 
 async function intakeNode(state) {
@@ -95,7 +136,8 @@ async function agentNode(state) {
     for (const step of task.steps) {
       const stepAgent = resolveAgentId(step.agentId || routeFor(step));
       try {
-        const out = await runOneAgent(stepAgent, { title: step.title, body: step.body || '' });
+        const stepContext = await sheetContextFor(stepAgent, `${step.title}\n${step.body || ''}`);
+        const out = await runOneAgent(stepAgent, { title: step.title, body: step.body || '' }, stepContext);
         parts.push(`### ${step.title} (وكيل: ${stepAgent})\n${out.text}`);
       } catch (err) {
         // A model outage must not kill the whole task — record and continue.
@@ -104,13 +146,37 @@ async function agentNode(state) {
       await appendHistory(state.taskId, { event: 'step_done', by: stepAgent, title: step.title });
     }
   } else {
+    // Layer A: a READ_SHEET: directive in the task is executed live
+    // server-side and the values go into the agent's prompt.
+    const preContext = await sheetContextFor(state.agentId, `${task.title}\n${task.body || ''}`);
     let out;
     try {
-      out = await runOneAgent(state.agentId, task);
+      out = await runOneAgent(state.agentId, task, preContext);
     } catch (err) {
       out = { agentId: state.agentId, model: 'none', text: `تعذّر تشغيل الوكيل ${state.agentId}: ${err.message}` };
     }
-    parts.push(out.text);
+
+    // Layer B: the agent itself asked for a sheet read in its reply.
+    // Execute it live, then ask the agent again with the real data.
+    // One follow-up round only, so a confused agent cannot loop.
+    let finalText = out.text;
+    if (parseSheetRequests(out.text).length > 0 && (await agentCanReadSheet(state.agentId))) {
+      const results = await executeSheetRequests(out.text);
+      const dataContext = formatSheetResults(results);
+      const followUp = await runOneAgent(
+        state.agentId,
+        {
+          title: task.title,
+          body: `${task.body || ''}\n\n[وصلت بيانات الشيت التي طلبتها — أجب الآن باستخدام هذه الأرقام فقط، ولا تخترع غيرها]`,
+        },
+        [preContext, dataContext].filter(Boolean).join('\n\n'),
+      );
+      const first = stripSheetDirectives(out.text);
+      finalText = [first, followUp.text].filter(Boolean).join('\n\n');
+      out = { ...out, text: finalText };
+    }
+
+    parts.push(finalText);
     await appendHistory(state.taskId, { event: 'agent_done', by: state.agentId, model: out.model_name || out.model });
 
     // Inter-agent requests: this agent asked another agent for work.

@@ -1,13 +1,15 @@
 // Ops & bookings agent (24Seven). Local model.
-// Works from the verified campaign/bookings snapshot (data/campaign-dec-2026.json).
-// Live Google Sheet reads are stage 2 (needs a service-account credential);
-// the snapshot is the real data, read from the sheet on 2026-12-07 04:13 EET.
+// PRIMARY SOURCE is now the LIVE «ماركتنجى» sheet, read through the
+// service account (src/sheets.js) — the Dec 7 snapshot below is only a
+// fallback, clearly labelled with its date, used when the live read
+// fails. It is never presented as current data.
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runAgent } from './base.js';
 import { dataFile } from '../dataDir.js';
+import { readRegisteredSheet, formatSheetResults, getSheetStatus } from '../sheets.js';
 
 export async function loadCampaignData() {
   // Resolved at call time, not import time: server.js loads .env only
@@ -26,20 +28,39 @@ export async function loadCampaignData() {
   }
 }
 
-export function sheetStatus() {
+/** Live status of the Sheets wiring (key present? token OK? tabs readable?). */
+export async function sheetStatus() {
+  const status = await getSheetStatus();
   return {
-    live: false,
-    reason: 'No Google Sheets credential in this environment (stage 2). Using the verified snapshot from data/campaign-dec-2026.json, read from the «ماركتنجى» sheet on 2026-12-07 04:13 EET.',
+    live: status.live,
+    reason: status.live
+      ? 'Live Google Sheets reads via the read-only service account (src/sheets.js).'
+      : `Live read unavailable (${status.error || 'unknown'}). Using the labelled Dec 7 snapshot as fallback only.`,
     sheetId: '1rQL909WdpZaGZ85C09WD3ICCS_Q4tq-Y55YvjN6kyPo',
+    key_email: status.key_email,
   };
 }
 
-export async function runOpsTask(task) {
-  const data = await loadCampaignData();
-  const context = [
-    'بيانات حقيقية موثقة (لقطة من شيت «ماركتنجى» وحملة ديسمبر):',
-    JSON.stringify(data, null, 2),
-    'استخدم هذه الأرقام فقط. إن سُئلت عن رقم غير موجود هنا، قل إنه غير متوفر في اللقطة ولا تخترعه.',
-  ].join('\n');
-  return runAgent('ops-bookings', task, context);
+export async function runOpsTask(task, extraContext = '') {
+  const liveResults = await readRegisteredSheet('marketing');
+  const liveOk = liveResults.length > 0 && liveResults.every((r) => r.ok);
+  let context;
+  if (liveOk) {
+    context = [
+      'بيانات حية من شيت «ماركتنجى» (قراءة مباشرة الآن عبر حساب الخدمة):',
+      formatSheetResults(liveResults),
+      'استخدم هذه الأرقام فقط. إن سُئلت عن رقم غير موجود هنا، قل إنه غير متوفر في الشيت ولا تخترعه.',
+    ].join('\n');
+  } else {
+    // Honest fallback: say the live read failed, and label the old
+    // snapshot with its date so the agent never presents it as current.
+    const data = await loadCampaignData();
+    const failures = liveResults.filter((r) => !r.ok).map((r) => `${r.range}: ${r.error}`).join('؛ ');
+    context = [
+      `تعذّرت القراءة الحية من شيت «ماركتنجى» الآن (${failures || 'unknown error'}) — قل صراحة إن البيانات الحية غير متوفرة.`,
+      'ما يلي لقطة قديمة من 2026-12-07 04:13 EET، للاسترشاد فقط — لا تعرض أرقامها كأنها حالية:',
+      JSON.stringify(data, null, 2),
+    ].join('\n');
+  }
+  return runAgent('ops-bookings', task, [context, extraContext].filter(Boolean).join('\n\n'));
 }

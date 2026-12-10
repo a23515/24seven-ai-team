@@ -11,6 +11,7 @@ import { listAgents } from './agents/base.js';
 import { createTask, getTask, listTasks, updateTask } from './queue.js';
 import { listPendingApprovals, decideApproval, getApproval } from './approvals.js';
 import { runTask } from './leader.js';
+import { getSheetStatus, resolveSheet, readSheetValues } from './sheets.js';
 
 export function createApp() {
   const app = express();
@@ -41,6 +42,34 @@ export function createApp() {
 
   app.get('/api/agents', async (req, res) => {
     res.json({ agents: await listAgents() });
+  });
+
+  // Live status of the Sheets wiring (key present? token OK? tabs
+  // readable?). No key material is ever returned — only the
+  // service-account email and booleans.
+  app.get('/api/sheets/status', async (req, res) => {
+    res.json(await getSheetStatus());
+  });
+
+  // Direct live read of a registered sheet (debug/verification aid).
+  // ?sheet=marketing|debt (or a spreadsheet ID) &range='Tab'!A1:Z10
+  app.get('/api/sheets/read', async (req, res) => {
+    const sheetRef = req.query.sheet;
+    const range = req.query.range;
+    if (!sheetRef || typeof sheetRef !== 'string') {
+      return res.status(400).json({ error: 'query param sheet is required' });
+    }
+    const resolved = resolveSheet(sheetRef);
+    if (!resolved.ok) return res.status(400).json({ error: resolved.error });
+    if (!range || typeof range !== 'string') {
+      return res.status(400).json({ error: 'query param range is required' });
+    }
+    try {
+      const data = await readSheetValues(resolved.id, range);
+      res.json({ sheet: resolved.name, id: resolved.id, range: data.range, values: data.values });
+    } catch (err) {
+      res.status(502).json({ error: err.message });
+    }
   });
 
   app.post('/api/tasks', async (req, res) => {
