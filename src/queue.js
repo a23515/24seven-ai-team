@@ -4,6 +4,7 @@
 
 import { promises as fs } from 'node:fs';
 import { dataDir, dataFile } from './dataDir.js';
+import { withLock } from './fileLock.js';
 
 // Resolved LAZILY per call, not at import time: server.js loads .env
 // (loadEnv) only after imports are evaluated, so a DATA_DIR set in
@@ -42,26 +43,31 @@ function newId() {
 }
 
 export async function createTask({ title, body, action = 'ask', requestedBy = 'ahmad', agentId = null, parentId = null }) {
-  const tasks = await readAll();
-  const now = new Date().toISOString();
-  const task = {
-    id: newId(),
-    title,
-    body: body || '',
-    action,
-    requestedBy,
-    agentId,
-    parentId,
-    status: 'queued',
-    result: null,
-    approvalId: null,
-    history: [],
-    createdAt: now,
-    updatedAt: now,
-  };
-  tasks.push(task);
-  await writeAll(tasks);
-  return task;
+  // Whole read-modify-write inside the lock: without it, two
+  // overlapping creates both read the same snapshot and the second
+  // write drops the first task (100 concurrent creates kept 1).
+  return withLock(async () => {
+    const tasks = await readAll();
+    const now = new Date().toISOString();
+    const task = {
+      id: newId(),
+      title,
+      body: body || '',
+      action,
+      requestedBy,
+      agentId,
+      parentId,
+      status: 'queued',
+      result: null,
+      approvalId: null,
+      history: [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    tasks.push(task);
+    await writeAll(tasks);
+    return task;
+  });
 }
 
 export async function getTask(id) {
@@ -75,17 +81,27 @@ export async function listTasks() {
 }
 
 export async function updateTask(id, patch) {
-  const tasks = await readAll();
-  const task = tasks.find((t) => t.id === id);
-  if (!task) return null;
-  Object.assign(task, patch, { updatedAt: new Date().toISOString() });
-  await writeAll(tasks);
-  return task;
+  return withLock(async () => {
+    const tasks = await readAll();
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return null;
+    Object.assign(task, patch, { updatedAt: new Date().toISOString() });
+    await writeAll(tasks);
+    return task;
+  });
 }
 
 export async function appendHistory(id, entry) {
-  const task = await getTask(id);
-  if (!task) return null;
-  task.history.push({ at: new Date().toISOString(), ...entry });
-  return updateTask(id, { history: task.history });
+  // Read + append + write inside ONE lock acquisition: doing getTask
+  // then updateTask as two separate locked calls would still let a
+  // concurrent update slip between them and drop a history entry.
+  return withLock(async () => {
+    const tasks = await readAll();
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return null;
+    task.history.push({ at: new Date().toISOString(), ...entry });
+    task.updatedAt = new Date().toISOString();
+    await writeAll(tasks);
+    return task;
+  });
 }

@@ -3,6 +3,7 @@
 
 import { promises as fs } from 'node:fs';
 import { dataDir, dataFile } from './dataDir.js';
+import { withLock } from './fileLock.js';
 
 // Resolved LAZILY per call, not at import time: server.js loads .env
 // (loadEnv) only after imports are evaluated, so a DATA_DIR set in
@@ -45,22 +46,27 @@ export function isGatedAction(action) {
 }
 
 export async function createApproval({ taskId, agentId, action, detail }) {
-  const items = await readAll();
-  const now = new Date().toISOString();
-  const approval = {
-    id: newId(),
-    taskId,
-    agentId,
-    action,
-    detail: detail || '',
-    status: 'pending',
-    decidedBy: null,
-    createdAt: now,
-    decidedAt: null,
-  };
-  items.push(approval);
-  await writeAll(items);
-  return approval;
+  // Same read-modify-write race as queue.js (see src/fileLock.js):
+  // two overlapping creates read the same snapshot and one approval
+  // record is silently lost. Whole cycle inside the lock.
+  return withLock(async () => {
+    const items = await readAll();
+    const now = new Date().toISOString();
+    const approval = {
+      id: newId(),
+      taskId,
+      agentId,
+      action,
+      detail: detail || '',
+      status: 'pending',
+      decidedBy: null,
+      createdAt: now,
+      decidedAt: null,
+    };
+    items.push(approval);
+    await writeAll(items);
+    return approval;
+  });
 }
 
 export async function getApproval(id) {
@@ -77,13 +83,15 @@ export async function decideApproval(id, decision, decidedBy = 'ahmad') {
   if (!['approved', 'rejected'].includes(decision)) {
     throw new Error(`Unknown decision: ${decision}`);
   }
-  const items = await readAll();
-  const approval = items.find((a) => a.id === id);
-  if (!approval) return null;
-  if (approval.status !== 'pending') return approval; // already decided
-  approval.status = decision;
-  approval.decidedBy = decidedBy;
-  approval.decidedAt = new Date().toISOString();
-  await writeAll(items);
-  return approval;
+  return withLock(async () => {
+    const items = await readAll();
+    const approval = items.find((a) => a.id === id);
+    if (!approval) return null;
+    if (approval.status !== 'pending') return approval; // already decided
+    approval.status = decision;
+    approval.decidedBy = decidedBy;
+    approval.decidedAt = new Date().toISOString();
+    await writeAll(items);
+    return approval;
+  });
 }
