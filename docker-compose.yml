@@ -19,4 +19,30 @@ services:
     environment:
       - PORT=7860
       - HOST=0.0.0.0
+    volumes:
+      # Named volumes: state survives `docker compose down` and image
+      # rebuilds. Before this, tasks.json/approvals.json lived in the
+      # container's writable layer and a recreate wiped them; Ollama
+      # models lived in the image layer and a BAKE_MODEL=false rebuild
+      # lost them (entrypoint re-pulled them as a safety net).
+      #   ai-team-data  -> /app/data (tasks.json, approvals.json,
+      #                    campaign-dec-2026.json; DATA_DIR=/app/data)
+      #   ollama-models -> /home/app/.ollama (all pulled models)
+      # Docker populates a brand-new named volume with the image's
+      # content at that path, so the baked models and the campaign
+      # snapshot are copied in on first use — not hidden by an empty
+      # volume. Both paths are owned by app (UID 1000) in the image,
+      # and the container runs as that user.
+      # MIGRATION NOTE: a volume created at recreate time does NOT
+      # contain the live tasks.json from the old container's writable
+      # layer. Before the first restart on volumes, copy it out
+      # (docker cp ai-team:/app/data/tasks.json ...) and back in after
+      # the new container is up. A backup lives on the server at
+      # ~/ai-team-backup-2026-12-10/tasks.json (taken 2026-12-10).
+      - ai-team-data:/app/data
+      - ollama-models:/home/app/.ollama
     restart: unless-stopped
+
+volumes:
+  ai-team-data:
+  ollama-models:
