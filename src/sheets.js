@@ -33,6 +33,10 @@ const SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets';
 const MAX_ROWS_PER_RANGE = 150;
+// Long free-text cells (e.g. the daily trip list in «ماركتنجى») would
+// otherwise flood the agent's context window — the local models run
+// with a 4096-token context. Numbers and short fields survive intact.
+const MAX_CELL_CHARS = 200;
 
 export const keyPath = () =>
   process.env.GOOGLE_SERVICE_ACCOUNT_KEY_PATH || '/run/secrets/service-account.json';
@@ -240,7 +244,14 @@ export async function readRegisteredSheet(key) {
 function renderValues(values) {
   const rows = (values || []).filter((r) => r.some((c) => String(c ?? '').trim() !== ''));
   const shown = rows.slice(0, MAX_ROWS_PER_RANGE);
-  const lines = shown.map((r) => r.map((c) => String(c ?? '')).join('\t'));
+  const lines = shown.map((r) =>
+    r
+      .map((c) => {
+        const s = String(c ?? '');
+        return s.length > MAX_CELL_CHARS ? `${s.slice(0, MAX_CELL_CHARS)}…` : s;
+      })
+      .join('\t'),
+  );
   if (rows.length > MAX_ROWS_PER_RANGE) {
     lines.push(`… (${rows.length - MAX_ROWS_PER_RANGE} صف إضافي لم تُعرض — اطلب نطاقًا أضيق إن احتجتها)`);
   }
