@@ -34,14 +34,20 @@ ENV PORT=7860 \
 
 # curl: needed by the Ollama installer, the entrypoint wait loop and
 # the container HEALTHCHECK. ca-certificates: TLS to the Gemini API.
+# zstd: required by the Ollama install (model blob handling) — the
+# build failed without it on the Contabo server (fixed on server,
+# committed here 2026-12-10).
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && apt-get install -y --no-install-recommends curl ca-certificates zstd \
     && rm -rf /var/lib/apt/lists/* \
     && curl -fsSL https://ollama.com/install.sh | sh \
     && ollama --version
 
 # Run as a non-root user (UID 1000), as Hugging Face Spaces expects.
-RUN useradd -m -u 1000 app
+# Fallback: node:20-slim already has a UID-1000 user, so a plain
+# `useradd -u 1000` fails on some bases — fall back to any free UID
+# (fixed on the Contabo server, committed here 2026-12-10).
+RUN useradd -m -u 1000 app 2>/dev/null || useradd -m app
 WORKDIR /app
 RUN chown app:app /app
 
