@@ -22,8 +22,8 @@
     "mixing the 24Seven and Elnour WhatsApp numbers",
     "using AI-generated images"
   ],
-  "model": "local",
-  "model_name": "qwen2.5:3b",
+  "model": "strong",
+  "model_name": "gemini-3.5-flash-lite",
   "needs_approval_for": [
     "publishing anything",
     "sending any message to a customer",

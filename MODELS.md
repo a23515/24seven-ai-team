@@ -24,8 +24,8 @@ Ollama بيحمّل الموديل المطلوب عند الحاجة وبيفر
 |---|---|---|---|
 | `qwen2.5:1.5b` | محلي (Ollama) | ~1 GB | الموديل الافتراضي للوكلاء الروتينيين (19 وكيل) |
 | `qwen2.5-coder:1.5b` | محلي (Ollama) | ~1 GB | موديل كود متخصص لوكلاء البرمجة |
-| `qwen2.5:3b` | محلي (Ollama) | ~1.9 GB | استدلال محلي أقوى للتخطيط والتشغيل والمحاسبة والتحليل |
-| `gemini-3.5-flash-lite` | Gemini مجاني | — | الموديل القوي الافتراضي (7 وكلاء) |
+| `qwen2.5:3b` | محلي (Ollama) | ~1.9 GB | لم يعد معيّناً لأي وكيل (من 10 ديسمبر 2026) — محفوظ على السيرفر كخيار احتياطي |
+| `gemini-3.5-flash-lite` | Gemini مجاني | — | الموديل القوي الافتراضي (13 وكيل) |
 | `gemini-3.5-flash` | Gemini مجاني | — | استدلال أقوى للوكلاء اللي شغلهم أرقام صعبة (3 وكلاء) — متأكد إنه شغال بنفس المفتاح (HTTP 200) |
 
 ## الخريطة الكاملة — وكيل ← موديل
@@ -39,11 +39,15 @@ elnour-contracts, procurement, credit-accounts
 ### محلي — qwen2.5-coder:1.5b (كود، 2 وكيل)
 dev-frontend, dev-qa
 
-### محلي — qwen2.5:3b (استدلال أقوى، 6 وكلاء)
-plan-tracker, ops-manager, accountant, feedback-analyst, debt-monitor, bizdev-leads
+### محلي — qwen2.5:3b (غير معيّن حالياً)
+لا وكيل على `qwen2.5:3b` منذ 10 ديسمبر 2026: الوكلاء الستة اللي كانوا عليه
+(plan-tracker, ops-manager, accountant, feedback-analyst, debt-monitor, bizdev-leads)
+اتنقلوا لـ `gemini-3.5-flash-lite` بموافقة أحمد، لأن الاستدلال المحلي على 3b كان بياخد
+حوالي 5 دقايق للمهمة. الموديل لسه موجود على السيرفر ومخبوز في الصورة كخيار احتياطي.
 
-### قوي — gemini-3.5-flash-lite (افتراضي، 7 وكلاء)
-leader, strategist, planner, bizdev-corporate, elnour-home, video-director, dev-backend
+### قوي — gemini-3.5-flash-lite (افتراضي، 13 وكيل)
+leader, strategist, planner, bizdev-corporate, elnour-home, video-director, dev-backend,
+plan-tracker, ops-manager, accountant, feedback-analyst, debt-monitor, bizdev-leads
 
 ### قوي — gemini-3.5-flash (أرقام صعبة، 3 وكلاء)
 media-buyer, finance-analyst, debt-analyst
@@ -69,6 +73,11 @@ media-buyer, finance-analyst, debt-analyst
   الخلفي (تخطيط/محاسبة)، بس مش مناسبة لأي حاجة تفاعلية.
 - عشان كده `src/models/local.js` فيه تايم-أوت 10 دقايق وسقف 800 توكن للرد — الـ 3 دقايق
   القديمة كانت بتقتل شغل سليم.
+- **تحديث 10 ديسمبر 2026 (بموافقة أحمد):** الوكلاء الستة اللي كانوا على `qwen2.5:3b`
+  (plan-tracker, ops-manager, accountant, feedback-analyst, debt-monitor, bizdev-leads)
+  اتنقلوا لـ `gemini-3.5-flash-lite` عشان السرعة — الاستدلال المحلي كان بياخد حوالي 5 دقايق
+  للمهمة، وGemini المجاني بيرد في ثواني. مفيش موديل محلي تاني بطيء بالشكل ده في الفريق
+  (الباقي على 1.5b للمهام الروتينية القصيرة).
 - **مشكلة معروفة: الـ runner العالق.** بعد مهمة محلية (خصوصاً لو اتلغت بالتايم-أوت)،
   ممكن عملية `llama-server` تفضل تحرق ~200% CPU وهي فاضية، لحد ما Ollama يفرّغ الموديل
   بعد 10 دقايق (keep-alive) — وده بيبطّأ المهمة اللي بعدها. العلاج: اقتل عملية
