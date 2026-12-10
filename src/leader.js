@@ -98,7 +98,7 @@ async function agentNode(state) {
       out = { agentId: state.agentId, model: 'none', text: `تعذّر تشغيل الوكيل ${state.agentId}: ${err.message}` };
     }
     parts.push(out.text);
-    await appendHistory(state.taskId, { event: 'agent_done', by: state.agentId, model: out.model });
+    await appendHistory(state.taskId, { event: 'agent_done', by: state.agentId, model: out.model_name || out.model });
 
     // Inter-agent requests: this agent asked another agent for work.
     if (state.hops < MAX_HOPS) {
