@@ -23,6 +23,18 @@ const TeamState = Annotation.Root({
   hops: Annotation({ reducer: (a, b) => b ?? a, default: () => 0 }),
 });
 
+/** Agent-id aliases: historical names that must resolve to a real agent.
+ * "coordinator" is the leader's old name — leader/instructions.md still
+ * calls it "The single coordinator agent" — but there is no
+ * agents/coordinator/ directory, so any delegation to "coordinator"
+ * used to die with ENOENT loading agents/coordinator/instructions.md
+ * (e.g. strategist task task_mxheuhc9_oqn9rr, 2026-12-10). */
+const AGENT_ALIASES = { coordinator: 'leader' };
+
+export function resolveAgentId(id) {
+  return AGENT_ALIASES[id] || id;
+}
+
 /** Pure routing: which agent owns this task? */
 export function routeFor(task) {
   const text = `${task.title || ''} ${task.body || ''}`;
@@ -52,6 +64,7 @@ export function parseAgentRequests(text) {
 }
 
 async function runOneAgent(agentId, task) {
+  agentId = resolveAgentId(agentId);
   if (agentId === 'ops-bookings') return runOpsTask(task);
   if (agentId === 'media-buyer') return runMediaBuyerTask(task);
   return runAgent(agentId, task);
@@ -67,7 +80,7 @@ async function intakeNode(state) {
 
 async function routeNode(state) {
   const task = await getTask(state.taskId);
-  const agentId = task.agentId || routeFor(task);
+  const agentId = resolveAgentId(task.agentId || routeFor(task));
   await updateTask(state.taskId, { agentId, status: 'running' });
   await appendHistory(state.taskId, { event: 'routed', by: 'leader', agentId });
   return { agentId };
@@ -80,7 +93,7 @@ async function agentNode(state) {
   if (Array.isArray(task.steps) && task.steps.length > 0) {
     // Multi-step task: leader decomposes, agents run in order, leader merges.
     for (const step of task.steps) {
-      const stepAgent = step.agentId || routeFor(step);
+      const stepAgent = resolveAgentId(step.agentId || routeFor(step));
       try {
         const out = await runOneAgent(stepAgent, { title: step.title, body: step.body || '' });
         parts.push(`### ${step.title} (وكيل: ${stepAgent})\n${out.text}`);
