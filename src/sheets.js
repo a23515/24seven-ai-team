@@ -68,6 +68,13 @@ export const SHEET_REGISTRY = {
     writable: true, // the agents' own bookings sheet (created 2026-12-11)
     defaultRanges: ["'ديسمبر 2026'!A1:Z200", "'أرباح وتارجت ديسمبر 2026'!A1:Z100"],
   },
+  main: {
+    aliases: ['main', 'الرئيسي', 'الشيت الرئيسي', '24seven 2026', 'أمر الحجز'],
+    id: '1-YglRYU8RZ6fl8xoWBNgxiV5IRna4KgE8ynpjsjtCD4',
+    name: '24seven 2026',
+    writable: false, // moderator's bookings sheet — read-only for agents
+    defaultRanges: ["'امر حجز عميل'!A3000:AZ5000"],
+  },
   debt: {
     aliases: ['debt', 'debts', 'الديون', 'ديون'],
     id: '1wd795qR2VpDmnkgy5a01hb7W1zOssbr6eXMNdcwBcmQ',
