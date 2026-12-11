@@ -1,4 +1,12 @@
-// Real Google Sheets reads (read-only) via a service account.
+// Real Google Sheets reads + writes via a service account.
+//
+// Reads are live for registered sheets. Writes (WRITE_SHEET directive,
+// see src/leader.js) are allowed ONLY to registry entries marked
+// writable:true — currently the agents' own bookings sheet
+// («ماركتنجى — الوكلاء», Ahmad's decision 2026-12-11). «ماركتنجى»
+// itself is the read-only reference for reconciliation: it is shared
+// Viewer-only AND marked writable:false here, so no agent write can
+// touch it even if sharing changes later.
 //
 // This is the stage-2 implementation documented in src/agents/ops.js:
 // the team finally reads the live sheets instead of the Dec 7 snapshot.
@@ -29,7 +37,7 @@
 import { promises as fs } from 'node:fs';
 import crypto from 'node:crypto';
 
-const SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets';
 const MAX_ROWS_PER_RANGE = 150;
@@ -50,12 +58,21 @@ export const SHEET_REGISTRY = {
     aliases: ['marketing', 'ماركتنجى', 'ماركتنجي', 'ماركتنج'],
     id: '1rQL909WdpZaGZ85C09WD3ICCS_Q4tq-Y55YvjN6kyPo',
     name: 'ماركتنجى',
+    writable: false, // reference sheet — never written by agents
+    defaultRanges: ["'ديسمبر 2026'!A1:Z200", "'أرباح وتارجت ديسمبر 2026'!A1:Z100"],
+  },
+  agents: {
+    aliases: ['agents', 'agents-sheet', 'شيت الوكلاء', 'ماركتنجى الوكلاء', 'ماركتنجى — الوكلاء'],
+    id: '1-UPxGqIQFTvmCBhKrtE6AcQuBH-dDpQqbhc6tSuo9kA',
+    name: 'ماركتنجى — الوكلاء',
+    writable: true, // the agents' own bookings sheet (created 2026-12-11)
     defaultRanges: ["'ديسمبر 2026'!A1:Z200", "'أرباح وتارجت ديسمبر 2026'!A1:Z100"],
   },
   debt: {
     aliases: ['debt', 'debts', 'الديون', 'ديون'],
     id: '1wd795qR2VpDmnkgy5a01hb7W1zOssbr6eXMNdcwBcmQ',
     name: 'الديون',
+    writable: false,
     defaultRanges: ["'الديون'!A1:Z200", "'الدخل الشهري'!A1:Z100", "'خطة السداد'!A1:Z200", "'السداد شهرياً'!A1:Z200"],
   },
 };
@@ -273,6 +290,97 @@ export function formatSheetResults(results) {
   }
   parts.push('استخدم هذه الأرقام فقط. إن سُئلت عن رقم غير موجود هنا، قل إنه غير متوفر ولا تخترعه.');
   return parts.join('\n\n');
+}
+
+/** Write values to one A1 range (RAW). Returns updatedCells count. */
+export async function writeSheetValues(spreadsheetId, range, values) {
+  const token = await getAccessToken();
+  const res = await fetch(
+    `${SHEETS_API}/${spreadsheetId}/values/${encodeURIComponent(range)}?valueInputOption=RAW`,
+    {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values }),
+      signal: AbortSignal.timeout(30000),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Sheets API values.update ${range} failed (HTTP ${res.status}): ${text.slice(0, 200)}`);
+  }
+  const data = await res.json();
+  return { updatedCells: data.updatedCells || 0, updatedRange: data.updatedRange || range };
+}
+
+/**
+ * Parse `WRITE_SHEET: <sheet> :: <range> :: <JSON 2D array>` lines.
+ * The JSON must be an array of row arrays. Invalid JSON is reported,
+ * never guessed.
+ */
+export function parseWriteRequests(text) {
+  const out = [];
+  for (const line of String(text || '').split('\n')) {
+    const m = line.match(/^\s*WRITE_SHEET:\s*(.+?)\s*::\s*(.+?)\s*::\s*(\[.*\])\s*$/);
+    if (m) out.push({ sheet: m[1].trim(), range: m[2].trim(), json: m[3].trim() });
+  }
+  return out;
+}
+
+export function hasWriteDirective(text) {
+  return /^\s*WRITE_SHEET:/m.test(String(text || ''));
+}
+
+/**
+ * Execute WRITE_SHEET directives. Only registry sheets marked
+ * writable:true accept writes; the reference «ماركتنجى» and the debt
+ * sheet are refused here in code, whatever their sharing says.
+ */
+export async function executeWriteRequests(text) {
+  const requests = parseWriteRequests(text);
+  const results = [];
+  for (const req of requests) {
+    const resolved = resolveSheet(req.sheet);
+    if (!resolved.ok) {
+      results.push({ sheet: req.sheet, range: req.range, ok: false, error: resolved.error });
+      continue;
+    }
+    if (!resolved.writable) {
+      results.push({
+        sheet: resolved.name, range: req.range, ok: false,
+        error: `«${resolved.name}» شيت مرجعي قراءة فقط — الكتابة فيه ممنوعة على الوكلاء. اكتب في «شيت الوكلاء» فقط.`,
+      });
+      continue;
+    }
+    let values;
+    try {
+      values = JSON.parse(req.json);
+      if (!Array.isArray(values) || values.some((r) => !Array.isArray(r))) {
+        throw new Error('values must be a JSON array of row arrays');
+      }
+    } catch (err) {
+      results.push({ sheet: resolved.name, range: req.range, ok: false, error: `JSON غير صالح: ${err.message}` });
+      continue;
+    }
+    try {
+      const { updatedCells, updatedRange } = await writeSheetValues(resolved.id, req.range, values);
+      results.push({ sheet: resolved.name, range: updatedRange, ok: true, updatedCells });
+    } catch (err) {
+      results.push({ sheet: resolved.name, range: req.range, ok: false, error: err.message });
+    }
+  }
+  return results;
+}
+
+/** Render executed writes as a report appended to the task result. */
+export function formatWriteResults(results) {
+  if (!results.length) return '';
+  const lines = ['### تنفيذ الكتابة في الشيت'];
+  for (const r of results) {
+    lines.push(r.ok
+      ? `- ✅ كُتب في «${r.sheet}» نطاق ${r.range} (${r.updatedCells} خلية)`
+      : `- ❌ فشلت الكتابة في «${r.sheet}» نطاق ${r.range}: ${r.error}`);
+  }
+  return lines.join('\n');
 }
 
 let statusCache = null;

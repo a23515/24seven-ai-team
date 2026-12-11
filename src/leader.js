@@ -13,9 +13,13 @@ import { runOpsTask } from './agents/ops.js';
 import { runMediaBuyerTask } from './agents/mediaBuyer.js';
 import {
   executeSheetRequests,
+  executeWriteRequests,
   formatSheetResults,
+  formatWriteResults,
   hasSheetDirective,
+  hasWriteDirective,
   parseSheetRequests,
+  parseWriteRequests,
 } from './sheets.js';
 import { loadSkills } from './skills.js';
 
@@ -87,6 +91,16 @@ async function agentCanReadSheet(agentId) {
   }
 }
 
+/** Does this agent actually have write_sheet in its permissions.json? */
+async function agentCanWriteSheet(agentId) {
+  try {
+    const agent = await loadAgent(resolveAgentId(agentId));
+    return (agent.permissions.tools || []).includes('write_sheet');
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Layer A — task directive: if the task text contains READ_SHEET:
  * lines, execute the live reads server-side and return the values as
@@ -103,11 +117,11 @@ async function sheetContextFor(agentId, text) {
   return formatSheetResults(results);
 }
 
-/** Strip READ_SHEET: lines from an agent reply (they were executed, not content). */
+/** Strip READ_SHEET:/WRITE_SHEET: lines from an agent reply (executed, not content). */
 function stripSheetDirectives(text) {
   return String(text || '')
     .split('\n')
-    .filter((line) => !/^\s*READ_SHEET:/.test(line))
+    .filter((line) => !/^\s*(READ_SHEET|WRITE_SHEET):/.test(line))
     .join('\n')
     .trim();
 }
@@ -196,6 +210,28 @@ async function agentNode(state) {
       );
       const first = stripSheetDirectives(out.text);
       finalText = [first, followUp.text].filter(Boolean).join('\n\n');
+      out = { ...out, text: finalText };
+    }
+
+    // WRITE_SHEET: the agent asked to write to a sheet. Execute live
+    // server-side, gated on write_sheet permission; sheets.js refuses
+    // any sheet not marked writable (the ماركتنجى reference can never
+    // be written). The execution report is appended to the result so
+    // Ahmad sees exactly what was written where.
+    if (hasWriteDirective(finalText)) {
+      if (await agentCanWriteSheet(state.agentId)) {
+        const writeResults = await executeWriteRequests(finalText);
+        await appendHistory(state.taskId, {
+          event: 'sheet_written', by: state.agentId,
+          writes: writeResults.map((r) => ({ sheet: r.sheet, range: r.range, ok: r.ok })),
+        });
+        finalText = [stripSheetDirectives(finalText), formatWriteResults(writeResults)]
+          .filter(Boolean).join('\n\n');
+      } else {
+        finalText = [stripSheetDirectives(finalText),
+          '### تنفيذ الكتابة في الشيت\n- ❌ لم تُنفَّذ: هذا الوكيل ليس لديه أداة write_sheet في صلاحياته.']
+          .filter(Boolean).join('\n\n');
+      }
       out = { ...out, text: finalText };
     }
 
