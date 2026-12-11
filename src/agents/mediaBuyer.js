@@ -22,7 +22,7 @@ const RULES = [
   '- أنت تقترح فقط. لا توقف إعلانًا ولا تغيّر ميزانية ولا تبدأ اختبارًا بنفسك.',
 ].join('\n');
 
-export async function runMediaBuyerTask(task, extraContext = '') {
+export async function runMediaBuyerTask(task, extraContext = '', skillsContext = '') {
   const liveResults = await readRegisteredSheet('marketing');
   const liveOk = liveResults.length > 0 && liveResults.every((r) => r.ok);
   let dataContext;
@@ -45,5 +45,5 @@ export async function runMediaBuyerTask(task, extraContext = '') {
     ].join('\n');
   }
   const context = [dataContext, RULES, extraContext].filter(Boolean).join('\n\n');
-  return runAgent('media-buyer', task, context);
+  return runAgent('media-buyer', task, context, skillsContext);
 }

@@ -41,7 +41,7 @@ export async function sheetStatus() {
   };
 }
 
-export async function runOpsTask(task, extraContext = '') {
+export async function runOpsTask(task, extraContext = '', skillsContext = '') {
   const liveResults = await readRegisteredSheet('marketing');
   const liveOk = liveResults.length > 0 && liveResults.every((r) => r.ok);
   let context;
@@ -62,5 +62,5 @@ export async function runOpsTask(task, extraContext = '') {
       JSON.stringify(data, null, 2),
     ].join('\n');
   }
-  return runAgent('ops-bookings', task, [context, extraContext].filter(Boolean).join('\n\n'));
+  return runAgent('ops-bookings', task, [context, extraContext].filter(Boolean).join('\n\n'), skillsContext);
 }

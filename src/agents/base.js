@@ -50,7 +50,7 @@ export async function listAgents() {
   return agents;
 }
 
-export function buildSystemPrompt(agent, extraContext = '') {
+export function buildSystemPrompt(agent, extraContext = '', skillsContext = '') {
   // read_sheet is a REAL tool now (src/sheets.js): agents that have it
   // in permissions.json may request a live sheet read by writing a
   // READ_SHEET: line in their reply; the leader executes it and asks
@@ -66,6 +66,10 @@ export function buildSystemPrompt(agent, extraContext = '') {
     agent.memory,
     '## صلاحياتك',
     JSON.stringify(agent.permissions, null, 2),
+    // Skills (team/skills/, src/skills.js) load after the agent's own
+    // base prompt and BEFORE the binding rules, so the approval gates
+    // always stay last and governing — a skill can never override them.
+    skillsContext,
     '## قواعد ملزمة',
     '- لا تنشر ولا ترسل ولا تحجز ولا تغيّر أي ميزانية بنفسك أبدًا. أي طلب من هذا النوع يتحوّل إلى اقتراح مكتوب بانتظار موافقة أحمد.',
     '- لا تخترع أسعارًا أو أرقامًا أو حقائق. إن لم تعرف الإجابة، قل ذلك صراحة واطلب التوضيح.',
@@ -85,10 +89,10 @@ export function buildSystemPrompt(agent, extraContext = '') {
  * exact model that answered, so the leader's history records it.
  * @returns {Promise<{agentId:string, model:string, model_name:string, text:string}>}
  */
-export async function runAgent(id, task, extraContext = '') {
+export async function runAgent(id, task, extraContext = '', skillsContext = '') {
   const agent = await loadAgent(id);
   const messages = [
-    { role: 'system', content: buildSystemPrompt(agent, extraContext) },
+    { role: 'system', content: buildSystemPrompt(agent, extraContext, skillsContext) },
     { role: 'user', content: `المهمة: ${task.title}\n${task.body || ''}` },
   ];
   const model = agent.permissions.model;

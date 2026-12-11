@@ -63,6 +63,9 @@ RUN npm ci --omit=dev
 # and are excluded by .dockerignore.
 COPY --chown=app:app src ./src
 COPY --chown=app:app agents ./agents
+# Skills (team/skills/): reusable work-method files loaded into agent
+# prompts by src/skills.js when a task references them.
+COPY --chown=app:app skills ./skills
 COPY --chown=app:app data/campaign-dec-2026.json ./data/campaign-dec-2026.json
 COPY --chown=app:app .env.example ./
 

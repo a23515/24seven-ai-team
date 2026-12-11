@@ -12,6 +12,7 @@ import { createTask, getTask, listTasks, updateTask } from './queue.js';
 import { listPendingApprovals, decideApproval, getApproval } from './approvals.js';
 import { runTask } from './leader.js';
 import { getSheetStatus, resolveSheet, readSheetValues } from './sheets.js';
+import { loadSkills, listSkills, SkillError } from './skills.js';
 
 export function createApp() {
   const app = express();
@@ -72,12 +73,27 @@ export function createApp() {
     }
   });
 
+  // Skills available in team/skills/ (reusable work-method files a task
+  // can load into the agent's prompt via { skills: ["name", ...] }).
+  app.get('/api/skills', async (req, res) => {
+    res.json({ skills: await listSkills() });
+  });
+
   app.post('/api/tasks', async (req, res) => {
-    const { title, body, action, requestedBy, steps, agentId } = req.body || {};
+    const { title, body, action, requestedBy, steps, agentId, skills } = req.body || {};
     if (!title || typeof title !== 'string') {
       return res.status(400).json({ error: 'title is required' });
     }
-    const task = await createTask({ title, body, action, requestedBy, agentId });
+    // Validate skills BEFORE creating the task: a task that asks for a
+    // skill that does not exist is rejected with a clear error, never
+    // silently run without it (src/skills.js).
+    try {
+      await loadSkills(skills);
+    } catch (err) {
+      if (err instanceof SkillError) return res.status(400).json({ error: err.message });
+      throw err;
+    }
+    const task = await createTask({ title, body, action, requestedBy, agentId, skills });
     if (Array.isArray(steps)) {
       await updateTask(task.id, { steps });
     }

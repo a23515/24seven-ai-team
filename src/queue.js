@@ -42,7 +42,7 @@ function newId() {
   return `task_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export async function createTask({ title, body, action = 'ask', requestedBy = 'ahmad', agentId = null, parentId = null }) {
+export async function createTask({ title, body, action = 'ask', requestedBy = 'ahmad', agentId = null, parentId = null, skills = [] }) {
   // Whole read-modify-write inside the lock: without it, two
   // overlapping creates both read the same snapshot and the second
   // write drops the first task (100 concurrent creates kept 1).
@@ -57,6 +57,11 @@ export async function createTask({ title, body, action = 'ask', requestedBy = 'a
       requestedBy,
       agentId,
       parentId,
+      // Skills requested for this task (names in team/skills/) and the
+      // audit of what was actually loaded at run time (name+hash+mtime
+      // per skill, src/skills.js) — null until the task runs.
+      skills: Array.isArray(skills) ? skills : [],
+      loadedSkills: null,
       status: 'queued',
       result: null,
       approvalId: null,

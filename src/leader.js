@@ -17,6 +17,7 @@ import {
   hasSheetDirective,
   parseSheetRequests,
 } from './sheets.js';
+import { loadSkills } from './skills.js';
 
 const MAX_HOPS = 2;
 
@@ -69,11 +70,11 @@ export function parseAgentRequests(text) {
   return out;
 }
 
-async function runOneAgent(agentId, task, extraContext = '') {
+async function runOneAgent(agentId, task, extraContext = '', skillsContext = '') {
   agentId = resolveAgentId(agentId);
-  if (agentId === 'ops-bookings') return runOpsTask(task, extraContext);
-  if (agentId === 'media-buyer') return runMediaBuyerTask(task, extraContext);
-  return runAgent(agentId, task, extraContext);
+  if (agentId === 'ops-bookings') return runOpsTask(task, extraContext, skillsContext);
+  if (agentId === 'media-buyer') return runMediaBuyerTask(task, extraContext, skillsContext);
+  return runAgent(agentId, task, extraContext, skillsContext);
 }
 
 /** Does this agent actually have read_sheet in its permissions.json? */
@@ -131,13 +132,34 @@ async function agentNode(state) {
   const task = await getTask(state.taskId);
   const parts = [];
 
+  // Skills (team/skills/, src/skills.js): load the task's requested
+  // skills once, record the audit (name+hash+mtime) on the task, and
+  // inject the content into every agent run of this task. A missing
+  // skill fails the task with a clear error — it must never silently
+  // run without the skill it asked for. (POST /api/tasks already
+  // rejects unknown skills; this covers a file removed after creation.)
+  let skillsContext = '';
+  if (Array.isArray(task.skills) && task.skills.length > 0) {
+    try {
+      const loaded = await loadSkills(task.skills);
+      skillsContext = loaded.content;
+      await updateTask(state.taskId, { loadedSkills: loaded.audit });
+      await appendHistory(state.taskId, { event: 'skills_loaded', by: 'leader', skills: loaded.audit });
+    } catch (err) {
+      const resultText = `فشلت المهمة قبل التنفيذ: ${err.message}`;
+      await updateTask(state.taskId, { status: 'failed', result: resultText });
+      await appendHistory(state.taskId, { event: 'skills_failed', by: 'leader', error: err.message });
+      return { resultText, status: 'failed' };
+    }
+  }
+
   if (Array.isArray(task.steps) && task.steps.length > 0) {
     // Multi-step task: leader decomposes, agents run in order, leader merges.
     for (const step of task.steps) {
       const stepAgent = resolveAgentId(step.agentId || routeFor(step));
       try {
         const stepContext = await sheetContextFor(stepAgent, `${step.title}\n${step.body || ''}`);
-        const out = await runOneAgent(stepAgent, { title: step.title, body: step.body || '' }, stepContext);
+        const out = await runOneAgent(stepAgent, { title: step.title, body: step.body || '' }, stepContext, skillsContext);
         parts.push(`### ${step.title} (وكيل: ${stepAgent})\n${out.text}`);
       } catch (err) {
         // A model outage must not kill the whole task — record and continue.
@@ -151,7 +173,7 @@ async function agentNode(state) {
     const preContext = await sheetContextFor(state.agentId, `${task.title}\n${task.body || ''}`);
     let out;
     try {
-      out = await runOneAgent(state.agentId, task, preContext);
+      out = await runOneAgent(state.agentId, task, preContext, skillsContext);
     } catch (err) {
       out = { agentId: state.agentId, model: 'none', text: `تعذّر تشغيل الوكيل ${state.agentId}: ${err.message}` };
     }
@@ -170,6 +192,7 @@ async function agentNode(state) {
           body: `${task.body || ''}\n\n[وصلت بيانات الشيت التي طلبتها — أجب الآن باستخدام هذه الأرقام فقط، ولا تخترع غيرها]`,
         },
         [preContext, dataContext].filter(Boolean).join('\n\n'),
+        skillsContext,
       );
       const first = stripSheetDirectives(out.text);
       finalText = [first, followUp.text].filter(Boolean).join('\n\n');
@@ -204,6 +227,12 @@ async function agentNode(state) {
 
 async function gateNode(state) {
   const task = await getTask(state.taskId);
+  // A task that already failed in the agent node (e.g. a requested
+  // skill file is missing) stays failed — the gate must not overwrite
+  // it to done/awaiting_approval.
+  if (state.status === 'failed' || task.status === 'failed') {
+    return { status: 'failed' };
+  }
   if (isGatedAction(task.action)) {
     // Gated action: never execute — park in pending approval.
     const approval = await createApproval({
